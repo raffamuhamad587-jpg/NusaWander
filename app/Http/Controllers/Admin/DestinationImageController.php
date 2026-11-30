@@ -73,8 +73,11 @@ class DestinationImageController extends Controller
      */
     public function destroy(DestinationImage $destinationImage): RedirectResponse
     {
-        $relativePath = str_replace('/storage/', '', $destinationImage->url_gambar);
-        Storage::disk('public')->delete($relativePath);
+        $url = (string) $destinationImage->url_gambar;
+        if (str_starts_with($url, '/storage/') && ! str_contains($url, '..')) {
+            $relativePath = ltrim(substr($url, strlen('/storage/')), '/');
+            Storage::disk('public')->delete($relativePath);
+        }
 
         $destinationImage->delete();
 

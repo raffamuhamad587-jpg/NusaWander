@@ -150,8 +150,11 @@ class DestinationController extends Controller
         }
 
         foreach ($destination->images as $image) {
-            $relativePath = str_replace('/storage/', '', $image->url_gambar);
-            Storage::disk('public')->delete($relativePath);
+            $url = (string) $image->url_gambar;
+            if (str_starts_with($url, '/storage/') && ! str_contains($url, '..')) {
+                $relativePath = ltrim(substr($url, strlen('/storage/')), '/');
+                Storage::disk('public')->delete($relativePath);
+            }
         }
 
         $destination->delete();

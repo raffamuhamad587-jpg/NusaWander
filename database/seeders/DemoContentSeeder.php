@@ -18,11 +18,13 @@ class DemoContentSeeder extends Seeder
             ['email' => 'ravi@nusawander.test'],
             [
                 'name' => 'Ravi Patel',
-                'password' => Hash::make('password'),
-                'role' => 'wisatawan',
-                'email_verified_at' => now(),
+                'password' => Hash::make((string) env('DEMO_USER_PASSWORD', 'password')),
             ]
         );
+
+        $wisatawan->role = 'wisatawan';
+        $wisatawan->email_verified_at = $wisatawan->email_verified_at ?? now();
+        $wisatawan->save();
 
         $tamanSari = Destination::where('nama', 'Taman Sari Yogyakarta')->first();
         $gudeg = Destination::where('nama', 'Gudeg Yu Djum Wijilan')->first();
