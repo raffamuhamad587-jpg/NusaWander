@@ -15,6 +15,7 @@ class CategorySeeder extends Seeder
             ['nama_kategori' => 'Sejarah', 'deskripsi' => 'Situs bersejarah, candi, museum, dan bangunan peninggalan masa lalu.'],
             ['nama_kategori' => 'Kuliner', 'deskripsi' => 'Tempat kuliner khas daerah, pasar malam, dan sentra makanan tradisional.'],
             ['nama_kategori' => 'Rekreasi', 'deskripsi' => 'Taman rekreasi, spot panorama modern, dan wisata keluarga.'],
+            ['nama_kategori' => 'Penginapan', 'deskripsi' => 'Hotel, homestay, guest house, dan penginapan nyaman di sekitar lokasi wisata.'],
         ];
 
         foreach ($categories as $cat) {

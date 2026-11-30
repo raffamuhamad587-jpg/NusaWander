@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Destination;
+use App\Models\DestinationImage;
 use Illuminate\Database\Seeder;
 
 class DestinationSeeder extends Seeder
@@ -15,6 +16,7 @@ class DestinationSeeder extends Seeder
         $sejarah = Category::where('nama_kategori', 'Sejarah')->first();
         $kuliner = Category::where('nama_kategori', 'Kuliner')->first();
         $rekreasi = Category::where('nama_kategori', 'Rekreasi')->first();
+        $penginapan = Category::where('nama_kategori', 'Penginapan')->first();
 
         $destinations = [
             [
@@ -29,6 +31,8 @@ class DestinationSeeder extends Seeder
                 'estimasi_harga' => 50000.00,
                 'jenis_harga' => 'per_orang',
                 'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1596402184320-417e7178b2cd?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Panorama stupa Candi Borobudur saat pagi hari',
             ],
             [
                 'category_id' => $sejarah?->id,
@@ -42,6 +46,8 @@ class DestinationSeeder extends Seeder
                 'estimasi_harga' => 15000.00,
                 'jenis_harga' => 'per_orang',
                 'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Kompleks arsitektur bersejarah Yogyakarta',
             ],
             [
                 'category_id' => $budaya?->id,
@@ -55,6 +61,8 @@ class DestinationSeeder extends Seeder
                 'estimasi_harga' => 15000.00,
                 'jenis_harga' => 'per_orang',
                 'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1555400038-63f5ba517a47?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Arsitektur klasik dan warisan budaya Nusantara',
             ],
             [
                 'category_id' => $kuliner?->id,
@@ -68,6 +76,8 @@ class DestinationSeeder extends Seeder
                 'estimasi_harga' => 35000.00,
                 'jenis_harga' => 'per_orang',
                 'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Hidangan kuliner nasi tradisional khas Yogyakarta',
             ],
             [
                 'category_id' => $rekreasi?->id,
@@ -81,6 +91,8 @@ class DestinationSeeder extends Seeder
                 'estimasi_harga' => 25000.00,
                 'jenis_harga' => 'per_orang',
                 'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Suasana sore dan panorama lampu kota dari perbukitan',
             ],
             [
                 'category_id' => $alam?->id,
@@ -94,6 +106,8 @@ class DestinationSeeder extends Seeder
                 'estimasi_harga' => 15000.00,
                 'jenis_harga' => 'per_orang',
                 'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Garis pantai selatan dan ombak senja Parangtritis',
             ],
             [
                 'category_id' => $alam?->id,
@@ -107,6 +121,8 @@ class DestinationSeeder extends Seeder
                 'estimasi_harga' => 10000.00,
                 'jenis_harga' => 'per_kelompok',
                 'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Pemandangan pesisir tropis Bali di area Kuta',
             ],
             [
                 'category_id' => $budaya?->id,
@@ -120,14 +136,95 @@ class DestinationSeeder extends Seeder
                 'estimasi_harga' => null, // Contoh komponen harga belum diisi Admin ("belum dihitung")
                 'jenis_harga' => 'per_orang',
                 'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Suasana desa adat dan arsitektur tradisional Bali',
+            ],
+            [
+                'category_id' => $penginapan?->id,
+                'nama' => 'Homestay Prawirotaman Jogja',
+                'deskripsi' => 'Penginapan nyaman bergaya tropis di kawasan Prawirotaman, dekat pusat kuliner dan akses mudah ke Keraton Yogyakarta.',
+                'alamat' => 'Jl. Prawirotaman No. 28, Brontokusuman, Mergangsan, Kota Yogyakarta',
+                'kota' => 'Yogyakarta',
+                'latitude' => -7.81865000,
+                'longitude' => 110.37095000,
+                'jam_operasional' => 'Check-in 14:00 / Check-out 12:00 WIB',
+                'estimasi_harga' => 275000.00,
+                'jenis_harga' => 'per_kelompok',
+                'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Area kolam dan penginapan tropis Prawirotaman',
+            ],
+            [
+                'category_id' => $kuliner?->id,
+                'nama' => 'Sate Klathak Pak Pong',
+                'deskripsi' => 'Kuliner sate kambing khas Bantul yang dibakar menggunakan jeruji besi dengan kuah gulai gurih.',
+                'alamat' => 'Jl. Sultan Agung No. 18, Jejeran, Wonokromo, Pleret, Bantul, DI Yogyakarta',
+                'kota' => 'Yogyakarta',
+                'latitude' => -7.87122000,
+                'longitude' => 110.38873000,
+                'jam_operasional' => '09:00 - 23:00 WIB',
+                'estimasi_harga' => 45000.00,
+                'jenis_harga' => 'per_orang',
+                'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Sajian sate panggang khas kuliner Bantul',
+            ],
+            [
+                'category_id' => $penginapan?->id,
+                'nama' => 'Kuta Heritage Beach Inn',
+                'deskripsi' => 'Hotel butik ramah anggaran di area Kuta dengan kolam renang dan jarak jalan kaki ke Pantai Kuta.',
+                'alamat' => 'Jl. Poppies Lane II, Kuta, Kabupaten Badung, Bali',
+                'kota' => 'Badung',
+                'latitude' => -8.71654000,
+                'longitude' => 115.17185000,
+                'jam_operasional' => 'Check-in 14:00 / Check-out 12:00 WITA',
+                'estimasi_harga' => 350000.00,
+                'jenis_harga' => 'per_kelompok',
+                'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Kamar penginapan butik tropis dekat Pantai Kuta',
+            ],
+            [
+                'category_id' => $kuliner?->id,
+                'nama' => 'Warung Nasi Ayam Kedewatan',
+                'deskripsi' => 'Hidangan nasi campur Bali autentik berisi ayam betutu suwir, sate lilit, lawar, dan sambal matah segar.',
+                'alamat' => 'Jl. Kayu Jati No. 12, Seminyak, Kabupaten Badung, Bali',
+                'kota' => 'Badung',
+                'latitude' => -8.68193000,
+                'longitude' => 115.15831000,
+                'jam_operasional' => '08:00 - 21:00 WITA',
+                'estimasi_harga' => 40000.00,
+                'jenis_harga' => 'per_orang',
+                'status' => 'aktif',
+                'image_url' => 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=80',
+                'image_caption' => 'Sajian nasi campur dan lauk khas Bali',
             ],
         ];
 
         foreach ($destinations as $destData) {
-            if ($destData['category_id']) {
-                Destination::firstOrCreate(
-                    ['nama' => $destData['nama']],
-                    $destData
+            if (! $destData['category_id']) {
+                continue;
+            }
+
+            $imageUrl = $destData['image_url'] ?? null;
+            $imageCaption = $destData['image_caption'] ?? $destData['nama'];
+            unset($destData['image_url'], $destData['image_caption']);
+
+            $destination = Destination::updateOrCreate(
+                ['nama' => $destData['nama']],
+                $destData
+            );
+
+            if ($imageUrl) {
+                DestinationImage::updateOrCreate(
+                    [
+                        'destination_id' => $destination->id,
+                        'urutan_tampil' => 1,
+                    ],
+                    [
+                        'url_gambar' => $imageUrl,
+                        'keterangan' => $imageCaption,
+                    ]
                 );
             }
         }

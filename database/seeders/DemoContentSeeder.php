@@ -57,6 +57,7 @@ class DemoContentSeeder extends Seeder
             'hari_ke' => 1,
             'urutan_kunjungan' => 1,
             'catatan' => 'Berangkat pagi agar tidak terlalu panas.',
+            'is_visited' => true,
         ]);
 
         $item2 = ItineraryItem::create([
@@ -118,5 +119,7 @@ class DemoContentSeeder extends Seeder
             'harga_satuan' => 150000.00,
             'subtotal' => 300000.00,
         ]);
+
+        app(\App\Services\BudgetCalculatorService::class)->recalculateTrip($trip);
     }
 }
