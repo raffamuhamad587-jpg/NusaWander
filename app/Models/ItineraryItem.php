@@ -17,11 +17,13 @@ class ItineraryItem extends Model
         'hari_ke',
         'urutan_kunjungan',
         'catatan',
+        'is_visited',
     ];
 
     protected $casts = [
         'hari_ke' => 'integer',
         'urutan_kunjungan' => 'integer',
+        'is_visited' => 'boolean',
     ];
 
     public function trip(): BelongsTo

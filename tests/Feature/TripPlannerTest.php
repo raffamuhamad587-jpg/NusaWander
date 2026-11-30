@@ -60,13 +60,94 @@ class TripPlannerTest extends TestCase
         $this->assertCount(2, $trip->itineraryItems);
         $this->assertEquals([1, 2], $trip->itineraryItems->pluck('hari_ke')->sort()->values()->all());
 
-        // Taman Sari = 15000 * 3 orang = 45000; Gudeg = null (belum dihitung, not 0)
-        $this->assertEquals('45000.00', $trip->total_estimasi);
-        $this->assertEquals(455000.0, $trip->sisa_anggaran);
+        // Initially unvisited: realized spending is 0 and budget stays intact until checked
+        $this->assertEquals('0.00', $trip->total_estimasi);
+        $this->assertEquals(500000.0, $trip->sisa_anggaran);
         $this->assertDatabaseHas('trip_costs', [
             'trip_id' => $trip->id,
             'subtotal' => null,
         ]);
+
+        // Mark Taman Sari (15000 * 3 orang = 45000) as visited -> deducts budget
+        $tamanSariItem = $trip->itineraryItems()->whereHas('destination', fn ($q) => $q->where('nama', 'Taman Sari'))->firstOrFail();
+        $this->actingAs($user)
+            ->patch("/trips/{$trip->id}/items/{$tamanSariItem->id}/toggle-visited")
+            ->assertRedirect();
+
+        $trip->refresh();
+        $this->assertTrue($tamanSariItem->fresh()->is_visited);
+        $this->assertEquals('45000.00', $trip->total_estimasi);
+        $this->assertEquals(455000.0, $trip->sisa_anggaran);
+
+        // Uncheck Taman Sari -> budget returns to full
+        $this->actingAs($user)
+            ->patch("/trips/{$trip->id}/items/{$tamanSariItem->id}/toggle-visited")
+            ->assertRedirect();
+
+        $trip->refresh();
+        $this->assertFalse($tamanSariItem->fresh()->is_visited);
+        $this->assertEquals('0.00', $trip->total_estimasi);
+        $this->assertEquals(500000.0, $trip->sisa_anggaran);
+    }
+
+    public function test_penginapan_category_maps_to_penginapan_cost_type_and_is_owner_protected(): void
+    {
+        $owner = User::factory()->create(['role' => 'wisatawan']);
+        $other = User::factory()->create(['role' => 'wisatawan']);
+        $penginapan = Category::create(['nama_kategori' => 'Penginapan', 'deskripsi' => 'Hotel & Homestay']);
+
+        $hotel = Destination::create([
+            'category_id' => $penginapan->id,
+            'nama' => 'Homestay Prawirotaman',
+            'deskripsi' => 'Penginapan nyaman',
+            'alamat' => 'Prawirotaman, Yogyakarta',
+            'kota' => 'Yogyakarta',
+            'estimasi_harga' => 275000,
+            'jenis_harga' => 'per_kelompok',
+            'status' => 'aktif',
+        ]);
+
+        $trip = Trip::create([
+            'user_id' => $owner->id,
+            'nama_trip' => 'Staycation Jogja',
+            'wilayah_tujuan' => 'Yogyakarta',
+            'tanggal_mulai' => now()->addDays(2)->toDateString(),
+            'durasi_hari' => 2,
+            'jumlah_peserta' => 2,
+            'anggaran' => 1000000,
+            'total_estimasi' => 0,
+        ]);
+
+        $this->actingAs($owner)->post("/trips/{$trip->id}/items", [
+            'destination_id' => $hotel->id,
+            'hari_ke' => 1,
+            'catatan' => 'Check-in 14.00',
+        ])->assertRedirect();
+
+        $item = $trip->itineraryItems()->firstOrFail();
+
+        $this->assertDatabaseHas('trip_costs', [
+            'trip_id' => $trip->id,
+            'itinerary_item_id' => $item->id,
+            'jenis_biaya' => 'penginapan',
+            'subtotal' => 275000.00,
+        ]);
+
+        // Unchecked -> budget still 1,000,000
+        $this->assertEquals('0.00', $trip->fresh()->total_estimasi);
+
+        // Other tourist cannot toggle visited
+        $this->actingAs($other)
+            ->patch("/trips/{$trip->id}/items/{$item->id}/toggle-visited")
+            ->assertForbidden();
+
+        // Owner checks visited -> budget deducts 275,000
+        $this->actingAs($owner)
+            ->patch("/trips/{$trip->id}/items/{$item->id}/toggle-visited")
+            ->assertRedirect();
+
+        $this->assertEquals('275000.00', $trip->fresh()->total_estimasi);
+        $this->assertEquals(725000.0, $trip->fresh()->sisa_anggaran);
     }
 
     public function test_itinerary_item_day_cannot_exceed_trip_duration(): void

@@ -146,6 +146,8 @@ class TripController extends Controller
             ->orderBy('nama')
             ->get(['id', 'category_id', 'nama', 'kota', 'estimasi_harga', 'jenis_harga']);
 
+        $categories = Category::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+
         $budgetSummary = $this->budgetCalculator->summarize($trip);
         $needsAiAlternative = $trip->itineraryItems->count() < $trip->durasi_hari;
 
@@ -154,6 +156,7 @@ class TripController extends Controller
             'budgetSummary' => $budgetSummary,
             'needsAiAlternative' => $needsAiAlternative,
             'availableDestinations' => $availableDestinations,
+            'categories' => $categories,
         ]);
     }
 
@@ -241,6 +244,30 @@ class TripController extends Controller
         }
 
         return back()->with('success', 'Urutan jadwal kunjungan berhasil disimpan.');
+    }
+
+    /**
+     * Toggle visited status of an itinerary item and recalculate realized budget.
+     */
+    public function toggleItemVisited(Trip $trip, ItineraryItem $item): RedirectResponse
+    {
+        $this->authorizeOwner($trip);
+
+        if ($item->trip_id !== $trip->id) {
+            abort(403, 'Akses tidak diizinkan.');
+        }
+
+        $item->update([
+            'is_visited' => ! $item->is_visited,
+        ]);
+
+        $this->budgetCalculator->recalculateTrip($trip);
+
+        $message = $item->is_visited
+            ? 'Ditandai sudah dikunjungi. Anggaran terpakai diperbarui.'
+            : 'Status kunjungan dibatalkan. Anggaran dikembalikan.';
+
+        return back()->with('success', $message);
     }
 
     /**
@@ -337,7 +364,7 @@ class TripController extends Controller
     {
         $this->authorizeOwner($trip);
 
-        $trip->load(['itineraryItems.destination.category', 'costs', 'user']);
+        $trip->load(['itineraryItems.destination.category', 'costs.itineraryItem', 'user']);
         $budgetSummary = $this->budgetCalculator->summarize($trip);
 
         $pdf = Pdf::loadView('pdf.trip', [

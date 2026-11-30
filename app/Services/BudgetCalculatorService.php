@@ -49,7 +49,16 @@ class BudgetCalculatorService
         $subtotal = $this->calculateSubtotal($hargaSatuan, $jumlah);
 
         $categoryName = strtolower($destination->category?->nama_kategori ?? '');
-        $jenisBiaya = str_contains($categoryName, 'kuliner') ? 'kuliner' : 'tiket';
+        if (str_contains($categoryName, 'penginapan') || str_contains($categoryName, 'hotel')) {
+            $jenisBiaya = 'penginapan';
+            $prefix = 'Penginapan ';
+        } elseif (str_contains($categoryName, 'kuliner')) {
+            $jenisBiaya = 'kuliner';
+            $prefix = 'Kuliner ';
+        } else {
+            $jenisBiaya = 'tiket';
+            $prefix = 'Tiket ';
+        }
 
         return TripCost::updateOrCreate(
             [
@@ -57,7 +66,7 @@ class BudgetCalculatorService
                 'itinerary_item_id' => $item->id,
             ],
             [
-                'nama_biaya' => ($jenisBiaya === 'kuliner' ? 'Estimasi ' : 'Tiket ') . $destination->nama,
+                'nama_biaya' => $prefix . $destination->nama,
                 'jenis_biaya' => $jenisBiaya,
                 'dasar_perhitungan' => $dasar,
                 'jumlah' => $jumlah,
@@ -94,12 +103,20 @@ class BudgetCalculatorService
     }
 
     /**
-     * Sum only known (non-null) subtotals and update trip.total_estimasi.
+     * Sum only realized/known (non-null) subtotals and update trip.total_estimasi.
+     * Manual costs (itinerary_item_id IS NULL) count immediately; itinerary item costs
+     * only deduct from the budget after the tourist checks them as visited (is_visited = true).
      */
     public function recalculateTrip(Trip $trip): Trip
     {
         $total = (float) $trip->costs()
             ->whereNotNull('subtotal')
+            ->where(function ($query) {
+                $query->whereNull('itinerary_item_id')
+                    ->orWhereHas('itineraryItem', function ($itemQuery) {
+                        $itemQuery->where('is_visited', true);
+                    });
+            })
             ->sum('subtotal');
 
         $trip->update([
@@ -110,22 +127,49 @@ class BudgetCalculatorService
     }
 
     /**
-     * Build budget summary metrics including unknown ("belum dihitung") component count.
+     * Build budget summary metrics separating realized spending (visited items + manual costs)
+     * from full planned estimate, plus unknown ("belum dihitung") count and visit progress.
      */
     public function summarize(Trip $trip): array
     {
-        $costs = $trip->relationLoaded('costs') ? $trip->costs : $trip->costs()->get();
-        $totalEstimasi = round((float) $costs->whereNotNull('subtotal')->sum('subtotal'), 2);
+        $costs = $trip->relationLoaded('costs')
+            ? $trip->costs
+            : $trip->costs()->with('itineraryItem')->get();
+
+        $items = $trip->relationLoaded('itineraryItems')
+            ? $trip->itineraryItems
+            : $trip->itineraryItems()->get();
+
+        $totalRencana = round((float) $costs->whereNotNull('subtotal')->sum('subtotal'), 2);
+        $totalTerpakai = round((float) $costs
+            ->filter(function (TripCost $cost) {
+                if ($cost->subtotal === null) {
+                    return false;
+                }
+
+                if ($cost->itinerary_item_id === null) {
+                    return true;
+                }
+
+                return (bool) $cost->itineraryItem?->is_visited;
+            })
+            ->sum('subtotal'), 2);
+
         $anggaran = round((float) $trip->anggaran, 2);
-        $sisaAnggaran = round($anggaran - $totalEstimasi, 2);
+        $sisaAnggaran = round($anggaran - $totalTerpakai, 2);
         $belumDihitungCount = $costs->whereNull('subtotal')->count();
 
         return [
             'anggaran' => $anggaran,
-            'total_estimasi' => $totalEstimasi,
+            'total_estimasi' => $totalTerpakai,
+            'total_terpakai' => $totalTerpakai,
+            'total_rencana' => $totalRencana,
             'sisa_anggaran' => $sisaAnggaran,
             'is_over_budget' => $sisaAnggaran < 0,
+            'is_plan_over_budget' => ($anggaran - $totalRencana) < 0,
             'belum_dihitung_count' => $belumDihitungCount,
+            'visited_count' => $items->where('is_visited', true)->count(),
+            'total_items_count' => $items->count(),
         ];
     }
 }

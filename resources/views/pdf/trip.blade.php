@@ -137,10 +137,11 @@
         <table>
             <thead>
                 <tr>
-                    <th style="width: 10%; text-align: center;">Urutan</th>
-                    <th style="width: 38%;">Destinasi</th>
-                    <th style="width: 24%;">Kota &amp; Kategori</th>
-                    <th style="width: 28%;">Catatan</th>
+                    <th style="width: 9%; text-align: center;">Urutan</th>
+                    <th style="width: 32%;">Destinasi</th>
+                    <th style="width: 22%;">Kota &amp; Kategori</th>
+                    <th style="width: 15%;">Status</th>
+                    <th style="width: 22%;">Catatan</th>
                 </tr>
             </thead>
             <tbody>
@@ -149,11 +150,12 @@
                         <td style="text-align: center;">{{ $item->urutan_kunjungan }}</td>
                         <td><strong>{{ $item->destination->nama ?? '-' }}</strong></td>
                         <td>{{ $item->destination->kota ?? '-' }} ({{ $item->destination->category->nama_kategori ?? '-' }})</td>
+                        <td>{{ $item->is_visited ? 'Sudah dikunjungi' : 'Rencana' }}</td>
                         <td>{{ $item->catatan ?: '-' }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="muted" style="text-align: center;">Belum ada destinasi dijadwalkan pada Hari {{ $day }}.</td>
+                        <td colspan="5" class="muted" style="text-align: center;">Belum ada destinasi dijadwalkan pada Hari {{ $day }}.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -196,7 +198,8 @@
 
     <div class="summary-box">
         <div class="summary-row"><strong>Anggaran Trip:</strong> Rp {{ number_format($budgetSummary['anggaran'], 0, ',', '.') }}</div>
-        <div class="summary-row"><strong>Total Estimasi Tersedia:</strong> Rp {{ number_format($budgetSummary['total_estimasi'], 0, ',', '.') }}</div>
+        <div class="summary-row"><strong>Total Terpakai (Sudah Dikunjungi + Biaya Manual):</strong> Rp {{ number_format($budgetSummary['total_terpakai'] ?? $budgetSummary['total_estimasi'], 0, ',', '.') }}</div>
+        <div class="summary-row"><strong>Estimasi Seluruh Rencana:</strong> Rp {{ number_format($budgetSummary['total_rencana'] ?? $budgetSummary['total_estimasi'], 0, ',', '.') }}</div>
         <div class="summary-row">
             <strong>Sisa Anggaran:</strong>
             <span class="{{ $budgetSummary['is_over_budget'] ? 'over-budget' : 'safe-budget' }}">

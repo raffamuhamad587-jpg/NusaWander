@@ -40,6 +40,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/trips/{trip}/items', [TripController::class, 'addItem'])->name('trips.items.add');
     Route::patch('/trips/{trip}/items/reorder', [TripController::class, 'reorderItems'])->name('trips.items.reorder');
+    Route::patch('/trips/{trip}/items/{item}/toggle-visited', [TripController::class, 'toggleItemVisited'])->name('trips.items.toggle-visited');
     Route::delete('/trips/{trip}/items/{item}', [TripController::class, 'removeItem'])->name('trips.items.remove');
 
     Route::post('/trips/{trip}/costs', [TripController::class, 'saveCost'])->name('trips.costs.store');
