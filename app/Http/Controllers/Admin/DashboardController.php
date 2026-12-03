@@ -39,7 +39,7 @@ class DashboardController extends Controller
 
         $categoryBreakdown = Category::withCount('destinations')
             ->orderByDesc('destinations_count')
-            ->get(['id', 'nama_kategori']);
+            ->get(['id_kategori', 'nama_kategori']);
 
         $recentActivities = $recentDestinations->map(fn ($dest) => [
             'title' => 'Destinasi "' . $dest->nama . '" diperbarui',

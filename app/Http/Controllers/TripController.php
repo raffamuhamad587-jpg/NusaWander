@@ -13,10 +13,8 @@ use App\Models\Trip;
 use App\Models\TripCost;
 use App\Services\BudgetCalculatorService;
 use App\Services\ItineraryGeneratorService;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -34,7 +32,7 @@ class TripController extends Controller
     public function index(): Response
     {
         $trips = Trip::withCount(['itineraryItems', 'costs'])
-            ->where('user_id', Auth::id())
+            ->where('id_user', Auth::id())
             ->latest()
             ->paginate(9);
 
@@ -48,7 +46,7 @@ class TripController extends Controller
      */
     public function create(Request $request): Response
     {
-        $categories = Category::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $categories = Category::orderBy('nama_kategori')->get(['id_kategori', 'nama_kategori']);
         $kotas = Destination::where('status', 'aktif')
             ->select('kota')
             ->distinct()
@@ -56,9 +54,10 @@ class TripController extends Controller
             ->pluck('kota');
 
         $selectedDestination = null;
-        if ($request->filled('destination_id') && is_numeric($request->destination_id)) {
+        $preselectedId = $request->input('id_destinasi', $request->input('destination_id'));
+        if ($preselectedId !== null && $preselectedId !== '' && is_numeric($preselectedId)) {
             $selectedDestination = Destination::where('status', 'aktif')
-                ->find((int) $request->destination_id, ['id', 'nama', 'kota', 'category_id']);
+                ->find((int) $preselectedId, ['id_destinasi', 'nama', 'kota', 'id_kategori']);
         }
 
         return Inertia::render('Trips/Create', [
@@ -76,7 +75,7 @@ class TripController extends Controller
         $validated = $request->validated();
 
         $trip = Trip::create([
-            'user_id' => Auth::id(),
+            'id_user' => Auth::id(),
             'nama_trip' => $validated['nama_trip'],
             'wilayah_tujuan' => $validated['wilayah_tujuan'],
             'tanggal_mulai' => $validated['tanggal_mulai'],
@@ -90,22 +89,20 @@ class TripController extends Controller
             'total_estimasi' => 0.00,
         ]);
 
-        // Generate rule-based itinerary from catalog
         $result = $this->generator->generate($trip);
 
-        // Ensure explicitly preselected destination (from detail page) is included on Day 1 if not already generated
-        if (! empty($validated['destination_id'])) {
+        if (! empty($validated['id_destinasi'])) {
             $alreadyIncluded = $trip->itineraryItems()
-                ->where('destination_id', (int) $validated['destination_id'])
+                ->where('id_destinasi', (int) $validated['id_destinasi'])
                 ->exists();
 
             if (! $alreadyIncluded) {
-                $dest = Destination::with('category')->where('status', 'aktif')->find((int) $validated['destination_id']);
+                $dest = Destination::with('category')->where('status', 'aktif')->find((int) $validated['id_destinasi']);
                 if ($dest) {
                     $maxOrder = (int) ($trip->itineraryItems()->where('hari_ke', 1)->max('urutan_kunjungan') ?? 0);
                     $item = ItineraryItem::create([
-                        'trip_id' => $trip->id,
-                        'destination_id' => $dest->id,
+                        'id_trip' => $trip->id_trip,
+                        'id_destinasi' => $dest->id_destinasi,
                         'hari_ke' => 1,
                         'urutan_kunjungan' => $maxOrder + 1,
                         'catatan' => 'Destinasi pilihan utama',
@@ -122,7 +119,7 @@ class TripController extends Controller
             ? "Rencana perjalanan berhasil disusun dengan {$result['items_created']} destinasi dari katalog."
             : 'Rencana perjalanan dibuat, namun belum ditemukan destinasi katalog di wilayah tersebut. Anda dapat menambah manual atau gunakan "Cari alternatif dengan AI".';
 
-        return redirect()->route('trips.show', $trip->id)
+        return redirect()->route('trips.show', $trip->id_trip)
             ->with('success', $message);
     }
 
@@ -140,13 +137,13 @@ class TripController extends Controller
             'costs.itineraryItem.destination',
         ]);
 
-        $availableDestinations = Destination::with('category:id,nama_kategori')
+        $availableDestinations = Destination::with('category:id_kategori,nama_kategori')
             ->where('status', 'aktif')
             ->orderBy('kota')
             ->orderBy('nama')
-            ->get(['id', 'category_id', 'nama', 'kota', 'estimasi_harga', 'jenis_harga']);
+            ->get(['id_destinasi', 'id_kategori', 'nama', 'kota', 'estimasi_harga', 'jenis_harga']);
 
-        $categories = Category::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $categories = Category::orderBy('nama_kategori')->get(['id_kategori', 'nama_kategori']);
 
         $budgetSummary = $this->budgetCalculator->summarize($trip);
         $needsAiAlternative = $trip->itineraryItems->count() < $trip->durasi_hari;
@@ -179,7 +176,6 @@ class TripController extends Controller
             'anggaran' => $validated['anggaran'],
         ]);
 
-        // Maintain Business Rule 5.3: hari_ke must always remain valid against durasi_hari
         $trip->itineraryItems()
             ->where('hari_ke', '>', $newDurasi)
             ->update(['hari_ke' => $newDurasi]);
@@ -197,7 +193,7 @@ class TripController extends Controller
         $this->authorizeOwner($trip);
 
         $validated = $request->validated();
-        $destination = Destination::with('category')->where('status', 'aktif')->findOrFail($validated['destination_id']);
+        $destination = Destination::with('category')->where('status', 'aktif')->findOrFail($validated['id_destinasi']);
         $hariKe = (int) $validated['hari_ke'];
 
         $maxOrder = (int) ($trip->itineraryItems()
@@ -205,8 +201,8 @@ class TripController extends Controller
             ->max('urutan_kunjungan') ?? 0);
 
         $item = ItineraryItem::create([
-            'trip_id' => $trip->id,
-            'destination_id' => $destination->id,
+            'id_trip' => $trip->id_trip,
+            'id_destinasi' => $destination->id_destinasi,
             'hari_ke' => $hariKe,
             'urutan_kunjungan' => $maxOrder + 1,
             'catatan' => $validated['catatan'] ?? null,
@@ -229,14 +225,14 @@ class TripController extends Controller
 
         $validated = $request->validate([
             'items' => ['required', 'array', 'min:1'],
-            'items.*.id' => ['required', 'integer', 'exists:itinerary_items,id'],
+            'items.*.id_item' => ['required', 'integer', 'exists:itinerary_items,id_item'],
             'items.*.hari_ke' => ['required', 'integer', 'min:1', "max:{$maxDay}"],
             'items.*.urutan_kunjungan' => ['required', 'integer', 'min:1'],
         ]);
 
         foreach ($validated['items'] as $itemData) {
-            ItineraryItem::where('id', $itemData['id'])
-                ->where('trip_id', $trip->id)
+            ItineraryItem::where('id_item', $itemData['id_item'])
+                ->where('id_trip', $trip->id_trip)
                 ->update([
                     'hari_ke' => (int) $itemData['hari_ke'],
                     'urutan_kunjungan' => (int) $itemData['urutan_kunjungan'],
@@ -247,37 +243,13 @@ class TripController extends Controller
     }
 
     /**
-     * Toggle visited status of an itinerary item and recalculate realized budget.
-     */
-    public function toggleItemVisited(Trip $trip, ItineraryItem $item): RedirectResponse
-    {
-        $this->authorizeOwner($trip);
-
-        if ($item->trip_id !== $trip->id) {
-            abort(403, 'Akses tidak diizinkan.');
-        }
-
-        $item->update([
-            'is_visited' => ! $item->is_visited,
-        ]);
-
-        $this->budgetCalculator->recalculateTrip($trip);
-
-        $message = $item->is_visited
-            ? 'Ditandai sudah dikunjungi. Anggaran terpakai diperbarui.'
-            : 'Status kunjungan dibatalkan. Anggaran dikembalikan.';
-
-        return back()->with('success', $message);
-    }
-
-    /**
-     * Remove an item from the itinerary (cascade deletes its linked ticket cost).
+     * Remove an item from the itinerary (cascade deletes its linked cost).
      */
     public function removeItem(Trip $trip, ItineraryItem $item): RedirectResponse
     {
         $this->authorizeOwner($trip);
 
-        if ($item->trip_id !== $trip->id) {
+        if ($item->id_trip !== $trip->id_trip) {
             abort(403, 'Akses tidak diizinkan.');
         }
 
@@ -296,9 +268,9 @@ class TripController extends Controller
 
         $validated = $request->validated();
 
-        $itineraryItemId = $validated['itinerary_item_id'] ?? null;
-        if ($itineraryItemId !== null) {
-            $belongsToTrip = $trip->itineraryItems()->where('id', $itineraryItemId)->exists();
+        $idItem = $validated['id_item'] ?? null;
+        if ($idItem !== null) {
+            $belongsToTrip = $trip->itineraryItems()->where('id_item', $idItem)->exists();
             if (! $belongsToTrip) {
                 abort(403, 'Item itinerary tidak termasuk dalam trip ini.');
             }
@@ -307,18 +279,16 @@ class TripController extends Controller
         $dasar = $validated['dasar_perhitungan'];
         $jumlah = $this->budgetCalculator->resolveDefaultQuantity($dasar, $trip, $validated['jumlah'] ?? null);
 
-        $isUnknown = ! empty($validated['belum_dihitung']) || ! array_key_exists('harga_satuan', $validated) || $validated['harga_satuan'] === null || $validated['harga_satuan'] === '';
-        $hargaSatuan = $isUnknown ? null : (float) $validated['harga_satuan'];
-        $subtotal = $this->budgetCalculator->calculateSubtotal($hargaSatuan, $jumlah);
+        $isUnknown = ! empty($validated['belum_dihitung']) || ! array_key_exists('subtotal', $validated) || $validated['subtotal'] === null || $validated['subtotal'] === '';
+        $subtotal = $isUnknown ? null : round((float) $validated['subtotal'], 2);
 
         TripCost::create([
-            'trip_id' => $trip->id,
-            'itinerary_item_id' => $itineraryItemId,
+            'id_trip' => $trip->id_trip,
+            'id_item' => $idItem,
             'nama_biaya' => $validated['nama_biaya'],
             'jenis_biaya' => $validated['jenis_biaya'],
             'dasar_perhitungan' => $dasar,
             'jumlah' => $jumlah,
-            'harga_satuan' => $hargaSatuan,
             'subtotal' => $subtotal,
         ]);
 
@@ -334,7 +304,7 @@ class TripController extends Controller
     {
         $this->authorizeOwner($trip);
 
-        if ($cost->trip_id !== $trip->id) {
+        if ($cost->id_trip !== $trip->id_trip) {
             abort(403, 'Akses tidak diizinkan.');
         }
 
@@ -358,29 +328,11 @@ class TripController extends Controller
     }
 
     /**
-     * Export itinerary & budget breakdown to PDF.
-     */
-    public function exportPdf(Trip $trip): HttpResponse
-    {
-        $this->authorizeOwner($trip);
-
-        $trip->load(['itineraryItems.destination.category', 'costs.itineraryItem', 'user']);
-        $budgetSummary = $this->budgetCalculator->summarize($trip);
-
-        $pdf = Pdf::loadView('pdf.trip', [
-            'trip' => $trip,
-            'budgetSummary' => $budgetSummary,
-        ])->setPaper('a4', 'portrait');
-
-        return $pdf->download('NusaWander-Trip-' . $trip->id . '.pdf');
-    }
-
-    /**
      * Enforce Business Rule 5.3: tourists can only view or modify their own itineraries.
      */
     protected function authorizeOwner(Trip $trip): void
     {
-        if ($trip->user_id !== Auth::id()) {
+        if ($trip->id_user !== Auth::id()) {
             abort(403, 'Akses tidak diizinkan.');
         }
     }

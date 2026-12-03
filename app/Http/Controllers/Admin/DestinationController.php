@@ -30,7 +30,7 @@ class DestinationController extends Controller
                 });
             })
             ->when($request->filled('category_id'), function ($q) use ($request) {
-                $q->where('category_id', (int) $request->category_id);
+                $q->where('id_kategori', (int) $request->category_id);
             })
             ->when($request->filled('status'), function ($q) use ($request) {
                 $q->where('status', $request->status);
@@ -44,7 +44,7 @@ class DestinationController extends Controller
             ->latest();
 
         $destinations = $query->paginate(10)->withQueryString();
-        $categories = Category::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $categories = Category::orderBy('nama_kategori')->get(['id_kategori', 'nama_kategori']);
 
         return Inertia::render('Admin/Destinations/Index', [
             'destinations' => $destinations,
@@ -70,7 +70,7 @@ class DestinationController extends Controller
      */
     public function create(): Response
     {
-        $categories = Category::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $categories = Category::orderBy('nama_kategori')->get(['id_kategori', 'nama_kategori']);
 
         return Inertia::render('Admin/Destinations/Create', [
             'categories' => $categories,
@@ -92,7 +92,7 @@ class DestinationController extends Controller
             foreach ($request->file('photos') as $photo) {
                 $path = $photo->store('destinations', 'public');
                 DestinationImage::create([
-                    'destination_id' => $destination->id,
+                    'id_destinasi' => $destination->id_destinasi,
                     'url_gambar' => '/storage/' . $path,
                     'urutan_tampil' => $order++,
                 ]);
@@ -109,7 +109,7 @@ class DestinationController extends Controller
     public function edit(Destination $destination): Response
     {
         $destination->load(['category', 'images']);
-        $categories = Category::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $categories = Category::orderBy('nama_kategori')->get(['id_kategori', 'nama_kategori']);
 
         return Inertia::render('Admin/Destinations/Edit', [
             'destination' => $destination,

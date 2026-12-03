@@ -14,12 +14,12 @@ class StoreTripCostRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'itinerary_item_id' => ['nullable', 'integer', 'exists:itinerary_items,id'],
+            'id_item' => ['nullable', 'integer', 'exists:itinerary_items,id_item'],
             'nama_biaya' => ['required', 'string', 'max:150'],
             'jenis_biaya' => ['required', 'in:tiket,transportasi,penginapan,kuliner,lainnya'],
             'dasar_perhitungan' => ['required', 'in:per_orang,per_kelompok,per_hari,tetap'],
             'jumlah' => ['nullable', 'integer', 'min:1', 'max:1000'],
-            'harga_satuan' => ['nullable', 'numeric', 'min:0', 'max:9999999999'],
+            'subtotal' => ['nullable', 'numeric', 'min:0', 'max:99999999999'],
             'belum_dihitung' => ['nullable', 'boolean'],
         ];
     }

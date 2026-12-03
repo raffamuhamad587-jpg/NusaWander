@@ -19,7 +19,7 @@ class StoreTripItemRequest extends FormRequest
         $maxDay = $trip ? max(1, (int) $trip->durasi_hari) : 30;
 
         return [
-            'destination_id' => ['required', 'integer', 'exists:destinations,id'],
+            'id_destinasi' => ['required', 'integer', 'exists:destinations,id_destinasi'],
             'hari_ke' => ['required', 'integer', 'min:1', "max:{$maxDay}"],
             'catatan' => ['nullable', 'string', 'max:500'],
         ];
@@ -32,7 +32,7 @@ class StoreTripItemRequest extends FormRequest
         $maxDay = $trip ? (int) $trip->durasi_hari : 30;
 
         return [
-            'destination_id.required' => 'Destinasi wajib dipilih.',
+            'id_destinasi.required' => 'Destinasi wajib dipilih.',
             'hari_ke.required' => 'Hari kunjungan wajib dipilih.',
             'hari_ke.max' => "Hari kunjungan tidak boleh melebihi durasi trip ({$maxDay} hari).",
         ];

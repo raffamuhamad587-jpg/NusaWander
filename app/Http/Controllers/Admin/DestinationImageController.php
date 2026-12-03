@@ -17,7 +17,7 @@ class DestinationImageController extends Controller
      */
     public function store(StoreDestinationImageRequest $request): RedirectResponse
     {
-        $destination = Destination::findOrFail($request->destination_id);
+        $destination = Destination::findOrFail($request->id_destinasi);
         $currentMaxOrder = $destination->images()->max('urutan_tampil') ?? 0;
 
         if ($request->hasFile('photos')) {
@@ -25,7 +25,7 @@ class DestinationImageController extends Controller
                 $path = $photo->store('destinations', 'public');
                 $currentMaxOrder++;
                 DestinationImage::create([
-                    'destination_id' => $destination->id,
+                    'id_destinasi' => $destination->id_destinasi,
                     'url_gambar' => '/storage/' . $path,
                     'keterangan' => $request->keterangan,
                     'urutan_tampil' => $currentMaxOrder,

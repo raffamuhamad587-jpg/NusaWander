@@ -21,9 +21,9 @@ class StoreTripRequest extends FormRequest
             'jumlah_peserta' => ['required', 'integer', 'min:1', 'max:100'],
             'anggaran' => ['required', 'numeric', 'min:0', 'max:9999999999'],
             'kategori_ids' => ['nullable', 'array'],
-            'kategori_ids.*' => ['integer', 'exists:categories,id'],
+            'kategori_ids.*' => ['integer', 'exists:categories,id_kategori'],
             'prioritas_biaya' => ['required', 'in:hemat,seimbang,nyaman'],
-            'destination_id' => ['nullable', 'integer', 'exists:destinations,id'],
+            'id_destinasi' => ['nullable', 'integer', 'exists:destinations,id_destinasi'],
         ];
     }
 

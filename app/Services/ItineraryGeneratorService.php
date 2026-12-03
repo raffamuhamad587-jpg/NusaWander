@@ -34,14 +34,14 @@ class ItineraryGeneratorService
             });
 
         $candidates = (clone $baseQuery)
-            ->when(! empty($kategoriIds), fn ($q) => $q->whereIn('category_id', $kategoriIds))
+            ->when(! empty($kategoriIds), fn ($q) => $q->whereIn('id_kategori', $kategoriIds))
             ->get();
 
         // If preferred categories yield fewer candidates than trip duration, append other active destinations in the same area
         if (! empty($kategoriIds) && $candidates->count() < $trip->durasi_hari) {
-            $existingIds = $candidates->pluck('id')->all();
+            $existingIds = $candidates->pluck('id_destinasi')->all();
             $fallbackCandidates = (clone $baseQuery)
-                ->whereNotIn('id', $existingIds)
+                ->whereNotIn('id_destinasi', $existingIds)
                 ->get();
             $candidates = $candidates->concat($fallbackCandidates);
         }
@@ -61,8 +61,8 @@ class ItineraryGeneratorService
             $dayCounts[$hariKe]++;
 
             $item = ItineraryItem::create([
-                'trip_id' => $trip->id,
-                'destination_id' => $destination->id,
+                'id_trip' => $trip->id_trip,
+                'id_destinasi' => $destination->id_destinasi,
                 'hari_ke' => $hariKe,
                 'urutan_kunjungan' => $dayCounts[$hariKe],
                 'catatan' => $destination->jam_operasional
@@ -86,7 +86,7 @@ class ItineraryGeneratorService
     protected function orderCandidates(Collection $candidates, array $kategoriIds, string $prioritasBiaya, Trip $trip): Collection
     {
         return $candidates->sortBy(function (Destination $dest) use ($kategoriIds, $prioritasBiaya, $trip) {
-            $categoryRank = (! empty($kategoriIds) && in_array($dest->category_id, $kategoriIds, true)) ? 0 : 1;
+            $categoryRank = (! empty($kategoriIds) && in_array($dest->id_kategori, $kategoriIds, true)) ? 0 : 1;
             $estimatedCost = $this->estimateDestinationCost($dest, $trip);
 
             $priceRank = match ($prioritasBiaya) {
@@ -95,7 +95,7 @@ class ItineraryGeneratorService
                 default => $estimatedCost ?? 1_000_000_000,
             };
 
-            return [$categoryRank, $priceRank, $dest->id];
+            return [$categoryRank, $priceRank, $dest->id_destinasi];
         })->values();
     }
 

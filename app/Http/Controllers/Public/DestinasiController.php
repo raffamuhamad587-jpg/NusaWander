@@ -20,7 +20,7 @@ class DestinasiController extends Controller
             ->take(8)
             ->get();
 
-        $categories = Category::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $categories = Category::orderBy('nama_kategori')->get(['id_kategori', 'nama_kategori']);
         $kotas = Destination::where('status', 'aktif')
             ->select('kota')
             ->distinct()
@@ -56,7 +56,7 @@ class DestinasiController extends Controller
                 });
             })
             ->when($categoryId !== '' && is_numeric($categoryId), function ($q) use ($categoryId) {
-                $q->where('category_id', (int) $categoryId);
+                $q->where('id_kategori', (int) $categoryId);
             })
             ->when($kota !== '', function ($q) use ($kota) {
                 $q->where('kota', $kota);
@@ -64,7 +64,7 @@ class DestinasiController extends Controller
             ->latest();
 
         $destinations = $query->paginate(12)->withQueryString();
-        $categories = Category::orderBy('nama_kategori')->get(['id', 'nama_kategori']);
+        $categories = Category::orderBy('nama_kategori')->get(['id_kategori', 'nama_kategori']);
         $kotas = Destination::where('status', 'aktif')
             ->select('kota')
             ->distinct()
@@ -92,8 +92,8 @@ class DestinasiController extends Controller
 
         $destination->load(['category', 'images']);
 
-        $relatedDestinations = Destination::where('category_id', $destination->category_id)
-            ->where('id', '!=', $destination->id)
+        $relatedDestinations = Destination::where('id_kategori', $destination->id_kategori)
+            ->where('id_destinasi', '!=', $destination->id_destinasi)
             ->where('status', 'aktif')
             ->with('images')
             ->limit(4)

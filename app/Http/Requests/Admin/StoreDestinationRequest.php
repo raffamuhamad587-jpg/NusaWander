@@ -14,7 +14,7 @@ class StoreDestinationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'category_id' => 'required|exists:categories,id',
+            'id_kategori' => 'required|exists:categories,id_kategori',
             'nama' => 'required|string|max:150',
             'deskripsi' => 'required|string',
             'alamat' => 'required|string',
@@ -32,7 +32,7 @@ class StoreDestinationRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'category_id.required' => 'Kategori destinasi wajib dipilih.',
+            'id_kategori.required' => 'Kategori destinasi wajib dipilih.',
             'nama.required' => 'Nama destinasi wajib diisi.',
             'deskripsi.required' => 'Deskripsi destinasi wajib diisi.',
             'alamat.required' => 'Alamat lengkap wajib diisi.',

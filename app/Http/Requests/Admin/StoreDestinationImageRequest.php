@@ -14,7 +14,7 @@ class StoreDestinationImageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'destination_id' => 'required|exists:destinations,id',
+            'id_destinasi' => 'required|exists:destinations,id_destinasi',
             'photos.*' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
             'keterangan' => 'nullable|string|max:255',
         ];
@@ -23,7 +23,7 @@ class StoreDestinationImageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'destination_id.required' => 'Destinasi wajib dipilih.',
+            'id_destinasi.required' => 'Destinasi wajib dipilih.',
             'photos.*.image' => 'File harus berupa gambar.',
             'photos.*.max' => 'Ukuran file gambar maksimal 2MB.',
         ];

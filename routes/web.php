@@ -40,13 +40,10 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/trips/{trip}/items', [TripController::class, 'addItem'])->name('trips.items.add');
     Route::patch('/trips/{trip}/items/reorder', [TripController::class, 'reorderItems'])->name('trips.items.reorder');
-    Route::patch('/trips/{trip}/items/{item}/toggle-visited', [TripController::class, 'toggleItemVisited'])->name('trips.items.toggle-visited');
     Route::delete('/trips/{trip}/items/{item}', [TripController::class, 'removeItem'])->name('trips.items.remove');
 
     Route::post('/trips/{trip}/costs', [TripController::class, 'saveCost'])->name('trips.costs.store');
     Route::delete('/trips/{trip}/costs/{cost}', [TripController::class, 'deleteCost'])->name('trips.costs.destroy');
-
-    Route::get('/trips/{trip}/export-pdf', [TripController::class, 'exportPdf'])->name('trips.export-pdf');
 
     // AI-Assisted Discovery (FR-13 & FR-14) - throttled external lookup
     Route::post('/ai/alternatives', [AiDiscoveryController::class, 'suggest'])
