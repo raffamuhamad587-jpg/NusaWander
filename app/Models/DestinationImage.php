@@ -10,8 +10,10 @@ class DestinationImage extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'id_gambar';
+
     protected $fillable = [
-        'destination_id',
+        'id_destinasi',
         'url_gambar',
         'keterangan',
         'urutan_tampil',
@@ -23,6 +25,6 @@ class DestinationImage extends Model
 
     public function destination(): BelongsTo
     {
-        return $this->belongsTo(Destination::class);
+        return $this->belongsTo(Destination::class, 'id_destinasi', 'id_destinasi');
     }
 }

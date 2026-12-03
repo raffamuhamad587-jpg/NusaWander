@@ -11,33 +11,33 @@ class ItineraryItem extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'id_item';
+
     protected $fillable = [
-        'trip_id',
-        'destination_id',
+        'id_trip',
+        'id_destinasi',
         'hari_ke',
         'urutan_kunjungan',
         'catatan',
-        'is_visited',
     ];
 
     protected $casts = [
         'hari_ke' => 'integer',
         'urutan_kunjungan' => 'integer',
-        'is_visited' => 'boolean',
     ];
 
     public function trip(): BelongsTo
     {
-        return $this->belongsTo(Trip::class);
+        return $this->belongsTo(Trip::class, 'id_trip', 'id_trip');
     }
 
     public function destination(): BelongsTo
     {
-        return $this->belongsTo(Destination::class);
+        return $this->belongsTo(Destination::class, 'id_destinasi', 'id_destinasi');
     }
 
     public function costs(): HasMany
     {
-        return $this->hasMany(TripCost::class);
+        return $this->hasMany(TripCost::class, 'id_item', 'id_item');
     }
 }

@@ -11,8 +11,10 @@ class Destination extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'id_destinasi';
+
     protected $fillable = [
-        'category_id',
+        'id_kategori',
         'nama',
         'deskripsi',
         'alamat',
@@ -33,16 +35,17 @@ class Destination extends Model
 
     public function category(): BelongsTo
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Category::class, 'id_kategori', 'id_kategori');
     }
 
     public function images(): HasMany
     {
-        return $this->hasMany(DestinationImage::class)->orderBy('urutan_tampil');
+        return $this->hasMany(DestinationImage::class, 'id_destinasi', 'id_destinasi')
+            ->orderBy('urutan_tampil');
     }
 
     public function itineraryItems(): HasMany
     {
-        return $this->hasMany(ItineraryItem::class);
+        return $this->hasMany(ItineraryItem::class, 'id_destinasi', 'id_destinasi');
     }
 }

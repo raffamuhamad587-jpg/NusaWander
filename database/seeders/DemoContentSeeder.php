@@ -7,6 +7,7 @@ use App\Models\ItineraryItem;
 use App\Models\Trip;
 use App\Models\TripCost;
 use App\Models\User;
+use App\Services\BudgetCalculatorService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -17,8 +18,8 @@ class DemoContentSeeder extends Seeder
         $wisatawan = User::updateOrCreate(
             ['email' => 'ravi@nusawander.test'],
             [
-                'name' => 'Ravi Patel',
-                'password' => Hash::make((string) env('DEMO_USER_PASSWORD', 'password')),
+                'nama' => 'Ravi Patel',
+                'password_hash' => Hash::make((string) env('DEMO_USER_PASSWORD', 'password')),
             ]
         );
 
@@ -34,12 +35,12 @@ class DemoContentSeeder extends Seeder
             return;
         }
 
-        if (Trip::where('user_id', $wisatawan->id)->exists()) {
+        if (Trip::where('id_user', $wisatawan->id_user)->exists()) {
             return;
         }
 
         $trip = Trip::create([
-            'user_id' => $wisatawan->id,
+            'id_user' => $wisatawan->id_user,
             'nama_trip' => 'Jelajah Yogyakarta 2 Hari',
             'wilayah_tujuan' => 'Yogyakarta',
             'tanggal_mulai' => now()->addDays(7)->toDateString(),
@@ -47,81 +48,76 @@ class DemoContentSeeder extends Seeder
             'jumlah_peserta' => 2,
             'anggaran' => 800000.00,
             'preferensi' => [
-                'kategori_ids' => array_values(array_unique([$tamanSari->category_id, $gudeg->category_id, $heha->category_id])),
+                'kategori_ids' => array_values(array_unique([$tamanSari->id_kategori, $gudeg->id_kategori, $heha->id_kategori])),
                 'prioritas_biaya' => 'seimbang',
             ],
             'total_estimasi' => 450000.00,
         ]);
 
         $item1 = ItineraryItem::create([
-            'trip_id' => $trip->id,
-            'destination_id' => $tamanSari->id,
+            'id_trip' => $trip->id_trip,
+            'id_destinasi' => $tamanSari->id_destinasi,
             'hari_ke' => 1,
             'urutan_kunjungan' => 1,
             'catatan' => 'Berangkat pagi agar tidak terlalu panas.',
-            'is_visited' => true,
         ]);
 
         $item2 = ItineraryItem::create([
-            'trip_id' => $trip->id,
-            'destination_id' => $gudeg->id,
+            'id_trip' => $trip->id_trip,
+            'id_destinasi' => $gudeg->id_destinasi,
             'hari_ke' => 1,
             'urutan_kunjungan' => 2,
             'catatan' => 'Makan siang kuliner khas Yogyakarta.',
         ]);
 
         $item3 = ItineraryItem::create([
-            'trip_id' => $trip->id,
-            'destination_id' => $heha->id,
+            'id_trip' => $trip->id_trip,
+            'id_destinasi' => $heha->id_destinasi,
             'hari_ke' => 2,
             'urutan_kunjungan' => 1,
             'catatan' => 'Datang sore untuk menikmati sunset.',
         ]);
 
         TripCost::create([
-            'trip_id' => $trip->id,
-            'itinerary_item_id' => $item1->id,
+            'id_trip' => $trip->id_trip,
+            'id_item' => $item1->id_item,
             'nama_biaya' => 'Tiket ' . $tamanSari->nama,
             'jenis_biaya' => 'tiket',
             'dasar_perhitungan' => 'per_orang',
             'jumlah' => 2,
-            'harga_satuan' => 15000.00,
             'subtotal' => 30000.00,
         ]);
 
         TripCost::create([
-            'trip_id' => $trip->id,
-            'itinerary_item_id' => $item2->id,
-            'nama_biaya' => 'Estimasi ' . $gudeg->nama,
+            'id_trip' => $trip->id_trip,
+            'id_item' => $item2->id_item,
+            'nama_biaya' => 'Kuliner ' . $gudeg->nama,
             'jenis_biaya' => 'kuliner',
             'dasar_perhitungan' => 'per_orang',
             'jumlah' => 2,
-            'harga_satuan' => 35000.00,
             'subtotal' => 70000.00,
         ]);
 
         TripCost::create([
-            'trip_id' => $trip->id,
-            'itinerary_item_id' => $item3->id,
+            'id_trip' => $trip->id_trip,
+            'id_item' => $item3->id_item,
             'nama_biaya' => 'Tiket ' . $heha->nama,
             'jenis_biaya' => 'tiket',
             'dasar_perhitungan' => 'per_orang',
             'jumlah' => 2,
-            'harga_satuan' => 25000.00,
             'subtotal' => 50000.00,
         ]);
 
         TripCost::create([
-            'trip_id' => $trip->id,
-            'itinerary_item_id' => null,
+            'id_trip' => $trip->id_trip,
+            'id_item' => null,
             'nama_biaya' => 'Transportasi Lokal (2 Hari)',
             'jenis_biaya' => 'transportasi',
             'dasar_perhitungan' => 'per_hari',
             'jumlah' => 2,
-            'harga_satuan' => 150000.00,
             'subtotal' => 300000.00,
         ]);
 
-        app(\App\Services\BudgetCalculatorService::class)->recalculateTrip($trip);
+        app(BudgetCalculatorService::class)->recalculateTrip($trip);
     }
 }

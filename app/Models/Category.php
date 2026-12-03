@@ -10,6 +10,8 @@ class Category extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'id_kategori';
+
     protected $fillable = [
         'nama_kategori',
         'deskripsi',
@@ -17,6 +19,6 @@ class Category extends Model
 
     public function destinations(): HasMany
     {
-        return $this->hasMany(Destination::class);
+        return $this->hasMany(Destination::class, 'id_kategori', 'id_kategori');
     }
 }

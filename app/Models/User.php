@@ -2,8 +2,8 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -12,16 +12,17 @@ class User extends Authenticatable
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
+    protected $primaryKey = 'id_user';
+
     /**
      * The attributes that are mass assignable.
      *
      * @var list<string>
      */
     protected $fillable = [
-        'name',
+        'nama',
         'email',
-        'phone',
-        'password',
+        'password_hash',
     ];
 
     /**
@@ -30,9 +31,17 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
-        'password',
+        'password_hash',
         'remember_token',
     ];
+
+    /**
+     * Get the name of the password attribute for authentication.
+     */
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash';
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -43,7 +52,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            'password_hash' => 'hashed',
         ];
     }
 
@@ -52,8 +61,8 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    public function trips(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function trips(): HasMany
     {
-        return $this->hasMany(Trip::class);
+        return $this->hasMany(Trip::class, 'id_user', 'id_user');
     }
 }

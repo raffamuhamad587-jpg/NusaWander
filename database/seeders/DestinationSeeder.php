@@ -20,7 +20,7 @@ class DestinationSeeder extends Seeder
 
         $destinations = [
             [
-                'category_id' => $sejarah?->id,
+                'id_kategori' => $sejarah?->id_kategori,
                 'nama' => 'Candi Borobudur',
                 'deskripsi' => 'Candi Buddha terbesar di dunia yang dibangun pada abad ke-8. Terkenal dengan arsitektur megah dan relief bersejarah.',
                 'alamat' => 'Jl. Badrawati, Kw. Candi Borobudur, Kec. Borobudur, Kabupaten Magelang, Jawa Tengah',
@@ -35,7 +35,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Panorama stupa Candi Borobudur saat pagi hari',
             ],
             [
-                'category_id' => $sejarah?->id,
+                'id_kategori' => $sejarah?->id_kategori,
                 'nama' => 'Taman Sari Yogyakarta',
                 'deskripsi' => 'Bekas taman dan pemandian kerajaan Keraton Yogyakarta dengan arsitektur kuno dan lorong bawah tanah Sumur Gumuling.',
                 'alamat' => 'Patehan, Kecamatan Kraton, Kota Yogyakarta, DI Yogyakarta',
@@ -50,7 +50,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Kompleks arsitektur bersejarah Yogyakarta',
             ],
             [
-                'category_id' => $budaya?->id,
+                'id_kategori' => $budaya?->id_kategori,
                 'nama' => 'Keraton Ngayogyakarta Hadiningrat',
                 'deskripsi' => 'Istana resmi Kesultanan Ngayogyakarta yang menyimpan koleksi pusaka, gamelan, dan pertunjukan seni tradisional.',
                 'alamat' => 'Jl. Rotowijayan Blok No. 1, Panembahan, Kraton, Kota Yogyakarta',
@@ -65,7 +65,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Arsitektur klasik dan warisan budaya Nusantara',
             ],
             [
-                'category_id' => $kuliner?->id,
+                'id_kategori' => $kuliner?->id_kategori,
                 'nama' => 'Gudeg Yu Djum Wijilan',
                 'deskripsi' => 'Sentra kuliner gudeg legendaris Yogyakarta dengan resep tradisional manis gurih yang otentik.',
                 'alamat' => 'Jl. Wijilan No.167, Panembahan, Kec. Kraton, Kota Yogyakarta',
@@ -80,7 +80,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Hidangan kuliner nasi tradisional khas Yogyakarta',
             ],
             [
-                'category_id' => $rekreasi?->id,
+                'id_kategori' => $rekreasi?->id_kategori,
                 'nama' => 'HeHa Sky View',
                 'deskripsi' => 'Spot panorama perbukitan dengan instalasi foto modern, pemandangan lampu kota Yogyakarta, dan area bersantai.',
                 'alamat' => 'Jl. Dlingo-Patuk No.2, Patuk, Gunungkidul, DI Yogyakarta',
@@ -95,7 +95,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Suasana sore dan panorama lampu kota dari perbukitan',
             ],
             [
-                'category_id' => $alam?->id,
+                'id_kategori' => $alam?->id_kategori,
                 'nama' => 'Pantai Parangtritis',
                 'deskripsi' => 'Pantai ikonik di selatan Yogyakarta dengan hamparan pasir vulkanik, gumuk pasir, dan pemandangan matahari terbenam.',
                 'alamat' => 'Parangtritis, Kec. Kretek, Kabupaten Bantul, DI Yogyakarta',
@@ -110,7 +110,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Garis pantai selatan dan ombak senja Parangtritis',
             ],
             [
-                'category_id' => $alam?->id,
+                'id_kategori' => $alam?->id_kategori,
                 'nama' => 'Pantai Kuta',
                 'deskripsi' => 'Pantai pasir putih ikonik di Bali yang menawarkan pemandangan matahari terbenam memukau dan ombak favorit peselancar.',
                 'alamat' => 'Kuta, Kabupaten Badung, Bali',
@@ -125,7 +125,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Pemandangan pesisir tropis Bali di area Kuta',
             ],
             [
-                'category_id' => $budaya?->id,
+                'id_kategori' => $budaya?->id_kategori,
                 'nama' => 'Desa Adat Penglipuran',
                 'deskripsi' => 'Desa tradisional Bali yang terkenal dengan tata ruang rapi, kebersihan lingkungan, dan kelestarian arsitektur adat.',
                 'alamat' => 'Jl. Penglipuran, Kubu, Kec. Bangli, Kabupaten Bangli, Bali',
@@ -140,7 +140,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Suasana desa adat dan arsitektur tradisional Bali',
             ],
             [
-                'category_id' => $penginapan?->id,
+                'id_kategori' => $penginapan?->id_kategori,
                 'nama' => 'Homestay Prawirotaman Jogja',
                 'deskripsi' => 'Penginapan nyaman bergaya tropis di kawasan Prawirotaman, dekat pusat kuliner dan akses mudah ke Keraton Yogyakarta.',
                 'alamat' => 'Jl. Prawirotaman No. 28, Brontokusuman, Mergangsan, Kota Yogyakarta',
@@ -155,7 +155,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Area kolam dan penginapan tropis Prawirotaman',
             ],
             [
-                'category_id' => $kuliner?->id,
+                'id_kategori' => $kuliner?->id_kategori,
                 'nama' => 'Sate Klathak Pak Pong',
                 'deskripsi' => 'Kuliner sate kambing khas Bantul yang dibakar menggunakan jeruji besi dengan kuah gulai gurih.',
                 'alamat' => 'Jl. Sultan Agung No. 18, Jejeran, Wonokromo, Pleret, Bantul, DI Yogyakarta',
@@ -170,7 +170,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Sajian sate panggang khas kuliner Bantul',
             ],
             [
-                'category_id' => $penginapan?->id,
+                'id_kategori' => $penginapan?->id_kategori,
                 'nama' => 'Kuta Heritage Beach Inn',
                 'deskripsi' => 'Hotel butik ramah anggaran di area Kuta dengan kolam renang dan jarak jalan kaki ke Pantai Kuta.',
                 'alamat' => 'Jl. Poppies Lane II, Kuta, Kabupaten Badung, Bali',
@@ -185,7 +185,7 @@ class DestinationSeeder extends Seeder
                 'image_caption' => 'Kamar penginapan butik tropis dekat Pantai Kuta',
             ],
             [
-                'category_id' => $kuliner?->id,
+                'id_kategori' => $kuliner?->id_kategori,
                 'nama' => 'Warung Nasi Ayam Kedewatan',
                 'deskripsi' => 'Hidangan nasi campur Bali autentik berisi ayam betutu suwir, sate lilit, lawar, dan sambal matah segar.',
                 'alamat' => 'Jl. Kayu Jati No. 12, Seminyak, Kabupaten Badung, Bali',
@@ -202,7 +202,7 @@ class DestinationSeeder extends Seeder
         ];
 
         foreach ($destinations as $destData) {
-            if (! $destData['category_id']) {
+            if (! $destData['id_kategori']) {
                 continue;
             }
 
@@ -218,7 +218,7 @@ class DestinationSeeder extends Seeder
             if ($imageUrl) {
                 DestinationImage::updateOrCreate(
                     [
-                        'destination_id' => $destination->id,
+                        'id_destinasi' => $destination->id_destinasi,
                         'urutan_tampil' => 1,
                     ],
                     [

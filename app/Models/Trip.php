@@ -12,8 +12,10 @@ class Trip extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'id_trip';
+
     protected $fillable = [
-        'user_id',
+        'id_user',
         'nama_trip',
         'wilayah_tujuan',
         'tanggal_mulai',
@@ -44,18 +46,18 @@ class Trip extends Model
 
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 
     public function itineraryItems(): HasMany
     {
-        return $this->hasMany(ItineraryItem::class)
+        return $this->hasMany(ItineraryItem::class, 'id_trip', 'id_trip')
             ->orderBy('hari_ke')
             ->orderBy('urutan_kunjungan');
     }
 
     public function costs(): HasMany
     {
-        return $this->hasMany(TripCost::class)->orderBy('id');
+        return $this->hasMany(TripCost::class, 'id_trip', 'id_trip')->orderBy('id_biaya');
     }
 }

@@ -10,30 +10,30 @@ class TripCost extends Model
 {
     use HasFactory;
 
+    protected $primaryKey = 'id_biaya';
+
     protected $fillable = [
-        'trip_id',
-        'itinerary_item_id',
+        'id_trip',
+        'id_item',
         'nama_biaya',
         'jenis_biaya',
         'dasar_perhitungan',
         'jumlah',
-        'harga_satuan',
         'subtotal',
     ];
 
     protected $casts = [
         'jumlah' => 'integer',
-        'harga_satuan' => 'decimal:2',
         'subtotal' => 'decimal:2',
     ];
 
     public function trip(): BelongsTo
     {
-        return $this->belongsTo(Trip::class);
+        return $this->belongsTo(Trip::class, 'id_trip', 'id_trip');
     }
 
     public function itineraryItem(): BelongsTo
     {
-        return $this->belongsTo(ItineraryItem::class);
+        return $this->belongsTo(ItineraryItem::class, 'id_item', 'id_item');
     }
 }

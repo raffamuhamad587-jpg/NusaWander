@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('destination_images', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('destination_id')->constrained('destinations')->onDelete('cascade');
+            $table->id('id_gambar');
+            $table->foreignId('id_destinasi')->constrained('destinations', 'id_destinasi')->onDelete('cascade');
             $table->string('url_gambar', 255);
             $table->string('keterangan', 255)->nullable();
             $table->integer('urutan_tampil')->default(1);

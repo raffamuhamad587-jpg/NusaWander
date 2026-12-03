@@ -9,8 +9,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('destinations', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('category_id')->constrained('categories')->onDelete('restrict');
+            $table->id('id_destinasi');
+            $table->foreignId('id_kategori')->constrained('categories', 'id_kategori')->onDelete('restrict');
             $table->string('nama', 150);
             $table->text('deskripsi');
             $table->text('alamat');

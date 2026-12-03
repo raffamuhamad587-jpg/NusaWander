@@ -16,8 +16,8 @@ class AdminUserSeeder extends Seeder
         $admin = User::updateOrCreate(
             ['email' => $email],
             [
-                'name' => 'Admin NusaWander',
-                'password' => Hash::make($password),
+                'nama' => 'Admin NusaWander',
+                'password_hash' => Hash::make($password),
             ]
         );
 
