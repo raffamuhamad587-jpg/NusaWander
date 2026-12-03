@@ -19,7 +19,7 @@ class AdminDestinationImageTest extends TestCase
         $cat = Category::create(['nama_kategori' => 'Sejarah', 'deskripsi' => 'Sejarah']);
 
         $dest = Destination::create([
-            'category_id' => $cat->id,
+            'id_kategori' => $cat->id_kategori,
             'nama' => 'Candi Prambanan',
             'deskripsi' => 'Kompleks candi Hindu',
             'alamat' => 'Sleman, DIY',
@@ -30,15 +30,15 @@ class AdminDestinationImageTest extends TestCase
         ]);
 
         $image = DestinationImage::create([
-            'destination_id' => $dest->id,
+            'id_destinasi' => $dest->id_destinasi,
             'url_gambar' => '/storage/destinations/sample.jpg',
             'keterangan' => 'Tampak depan',
             'urutan_tampil' => 2,
         ]);
 
         // Update destination price (FR-12)
-        $this->actingAs($admin)->put("/admin/destinations/{$dest->id}", [
-            'category_id' => $cat->id,
+        $this->actingAs($admin)->put("/admin/destinations/{$dest->id_destinasi}", [
+            'id_kategori' => $cat->id_kategori,
             'nama' => 'Candi Prambanan',
             'deskripsi' => 'Kompleks candi Hindu terbesar di Indonesia',
             'alamat' => 'Sleman, DIY',
@@ -49,27 +49,27 @@ class AdminDestinationImageTest extends TestCase
         ])->assertRedirect(route('admin.destinations.index'));
 
         $this->assertDatabaseHas('destinations', [
-            'id' => $dest->id,
+            'id_destinasi' => $dest->id_destinasi,
             'estimasi_harga' => 60000,
         ]);
 
-        // Update image order (was throwing 500 due to missing Request import)
-        $this->actingAs($admin)->patch("/admin/destination-images/{$image->id}/order", [
+        // Update image order
+        $this->actingAs($admin)->patch("/admin/destination-images/{$image->id_gambar}/order", [
             'urutan_tampil' => 1,
         ])->assertRedirect();
 
         $this->assertDatabaseHas('destination_images', [
-            'id' => $image->id,
+            'id_gambar' => $image->id_gambar,
             'urutan_tampil' => 1,
         ]);
 
         // Update image caption (FR-11)
-        $this->actingAs($admin)->patch("/admin/destination-images/{$image->id}", [
+        $this->actingAs($admin)->patch("/admin/destination-images/{$image->id_gambar}", [
             'keterangan' => 'Candi Siwa sore hari',
         ])->assertRedirect();
 
         $this->assertDatabaseHas('destination_images', [
-            'id' => $image->id,
+            'id_gambar' => $image->id_gambar,
             'keterangan' => 'Candi Siwa sore hari',
         ]);
     }

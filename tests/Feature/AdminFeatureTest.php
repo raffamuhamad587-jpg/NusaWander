@@ -67,7 +67,7 @@ class AdminFeatureTest extends TestCase
         ]);
 
         Destination::create([
-            'category_id' => $category->id,
+            'id_kategori' => $category->id_kategori,
             'nama' => 'Pantai Parangtritis',
             'deskripsi' => 'Pantai di selatan Yogyakarta',
             'alamat' => 'Kretek, Bantul',
@@ -77,9 +77,9 @@ class AdminFeatureTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $response = $this->actingAs($admin)->delete("/admin/categories/{$category->id}");
+        $response = $this->actingAs($admin)->delete("/admin/categories/{$category->id_kategori}");
         $response->assertRedirect(route('admin.categories.index'));
-        $this->assertDatabaseHas('categories', ['id' => $category->id]);
+        $this->assertDatabaseHas('categories', ['id_kategori' => $category->id_kategori]);
     }
 
     public function test_admin_can_toggle_destination_status(): void
@@ -94,7 +94,7 @@ class AdminFeatureTest extends TestCase
         ]);
 
         $dest = Destination::create([
-            'category_id' => $category->id,
+            'id_kategori' => $category->id_kategori,
             'nama' => 'Pantai Parangtritis',
             'deskripsi' => 'Pantai di selatan Yogyakarta',
             'alamat' => 'Kretek, Bantul',
@@ -104,10 +104,10 @@ class AdminFeatureTest extends TestCase
             'status' => 'aktif',
         ]);
 
-        $response = $this->actingAs($admin)->patch("/admin/destinations/{$dest->id}/toggle-status");
+        $response = $this->actingAs($admin)->patch("/admin/destinations/{$dest->id_destinasi}/toggle-status");
         $response->assertRedirect();
         $this->assertDatabaseHas('destinations', [
-            'id' => $dest->id,
+            'id_destinasi' => $dest->id_destinasi,
             'status' => 'nonaktif',
         ]);
     }

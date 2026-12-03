@@ -56,7 +56,7 @@ function confirmDelete(dest) {
 }
 
 function deleteDestination() {
-    router.delete(`/admin/destinations/${destinationToDelete.value.id}`, {
+    router.delete(`/admin/destinations/${destinationToDelete.value.id_destinasi}`, {
         onSuccess: () => {
             isDeleteModalOpen.value = false
             destinationToDelete.value = null
@@ -65,7 +65,7 @@ function deleteDestination() {
 }
 
 function toggleStatus(dest) {
-    router.patch(`/admin/destinations/${dest.id}/toggle-status`, {}, { preserveScroll: true })
+    router.patch(`/admin/destinations/${dest.id_destinasi}/toggle-status`, {}, { preserveScroll: true })
 }
 
 function formatPrice(price) {
@@ -103,7 +103,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                 </div>
                 <select aria-label="Filter kategori" v-model="categoryId" class="w-full px-3.5 py-2.5 bg-brand-bg border border-brand-dark/15 rounded-lg text-sm text-brand-dark min-h-[44px]">
                     <option value="">Semua kategori</option>
-                    <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.nama_kategori }}</option>
+                    <option v-for="cat in categories" :key="cat.id_kategori" :value="cat.id_kategori">{{ cat.nama_kategori }}</option>
                 </select>
                 <select aria-label="Filter status" v-model="status" class="w-full px-3.5 py-2.5 bg-brand-bg border border-brand-dark/15 rounded-lg text-sm text-brand-dark min-h-[44px]">
                     <option value="">Semua status</option>
@@ -140,7 +140,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-brand-dark/10 text-sm">
-                        <tr v-for="dest in destinations.data" :key="dest.id" class="hover:bg-brand-bg/50">
+                        <tr v-for="dest in destinations.data" :key="dest.id_destinasi" class="hover:bg-brand-bg/50">
                             <td class="px-5 py-4">
                                 <div class="flex items-center gap-3">
                                     <div class="w-11 h-11 rounded-lg bg-brand-input flex items-center justify-center overflow-hidden shrink-0">
@@ -180,7 +180,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
                             <td class="px-5 py-4 text-right">
                                 <div class="inline-flex justify-end gap-1">
                                     <Link
-                                        :href="`/admin/destinations/${dest.id}/edit`"
+                                        :href="`/admin/destinations/${dest.id_destinasi}/edit`"
                                         :aria-label="`Edit destinasi ${dest.nama}`"
                                         class="p-2 text-brand-muted hover:text-brand-dark hover:bg-brand-bg rounded-lg min-h-[40px] min-w-[40px] inline-flex items-center justify-center"
                                         title="Edit destinasi, harga & foto"

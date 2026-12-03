@@ -153,7 +153,7 @@ function relativeTime(datetime) {
                     </div>
 
                     <div v-if="categoryBreakdown.length > 0" class="space-y-4">
-                        <div v-for="cat in categoryBreakdown" :key="cat.id" class="space-y-1.5">
+                        <div v-for="cat in categoryBreakdown" :key="cat.id_kategori" class="space-y-1.5">
                             <div class="flex items-center justify-between text-xs font-semibold">
                                 <span class="text-brand-dark">{{ cat.nama_kategori }}</span>
                                 <span class="text-brand-muted tabular-nums">{{ cat.destinations_count }} destinasi</span>
@@ -233,7 +233,7 @@ function relativeTime(datetime) {
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-brand-dark/10 text-sm">
-                            <tr v-for="(d, i) in topDestinations" :key="d.id">
+                            <tr v-for="(d, i) in topDestinations" :key="d.id_destinasi">
                                 <td class="px-4 py-3.5 font-bold text-brand-muted tabular-nums">#{{ i + 1 }}</td>
                                 <td class="px-4 py-3.5">
                                     <div class="flex items-center gap-3">

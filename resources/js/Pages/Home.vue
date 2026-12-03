@@ -142,7 +142,7 @@ const planningSteps = [
                                         class="w-full px-3 py-2.5 bg-brand-bg border border-brand-dark/15 rounded-lg text-sm text-brand-dark focus:bg-white focus:border-brand-primary min-h-[44px]"
                                     >
                                         <option value="">Semua</option>
-                                        <option v-for="cat in categories" :key="cat.id" :value="cat.id">
+                                        <option v-for="cat in categories" :key="cat.id_kategori" :value="cat.id_kategori">
                                             {{ cat.nama_kategori }}
                                         </option>
                                     </select>
@@ -214,7 +214,7 @@ const planningSteps = [
                                             {{ spotlightDestination.kota }}
                                         </p>
                                         <h2 class="font-heading font-bold text-xl text-brand-dark mt-0.5">
-                                            <Link :href="`/destinasi/${spotlightDestination.id}`" class="hover:text-brand-primary">
+                                            <Link :href="`/destinasi/${spotlightDestination.id_destinasi}`" class="hover:text-brand-primary">
                                                 {{ spotlightDestination.nama }}
                                             </Link>
                                         </h2>
@@ -243,7 +243,7 @@ const planningSteps = [
                                         </span>
                                     </div>
                                     <Link
-                                        :href="`/destinasi/${spotlightDestination.id}`"
+                                        :href="`/destinasi/${spotlightDestination.id_destinasi}`"
                                         class="px-4 py-2.5 rounded-lg bg-brand-input hover:bg-brand-dark hover:text-white text-brand-dark text-xs font-semibold transition-colors min-h-[44px] inline-flex items-center"
                                     >
                                         Lihat Detail
@@ -285,7 +285,7 @@ const planningSteps = [
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     <article
                         v-for="dest in remainingDestinations"
-                        :key="dest.id"
+                        :key="dest.id_destinasi"
                         class="bg-white rounded-xl border border-brand-dark/10 overflow-hidden hover:border-brand-primary/40 transition-colors flex flex-col justify-between"
                     >
                         <div>
@@ -311,7 +311,7 @@ const planningSteps = [
                                     {{ dest.kota }}
                                 </p>
                                 <h3 class="font-heading font-semibold text-lg text-brand-dark leading-snug line-clamp-1">
-                                    <Link :href="`/destinasi/${dest.id}`" class="hover:text-brand-primary">
+                                    <Link :href="`/destinasi/${dest.id_destinasi}`" class="hover:text-brand-primary">
                                         {{ dest.nama }}
                                     </Link>
                                 </h3>
@@ -332,7 +332,7 @@ const planningSteps = [
                                 </span>
                             </div>
                             <Link
-                                :href="`/destinasi/${dest.id}`"
+                                :href="`/destinasi/${dest.id_destinasi}`"
                                 class="px-3.5 py-2 rounded-lg text-xs font-semibold text-brand-dark bg-brand-bg hover:bg-brand-input transition-colors min-h-[40px] inline-flex items-center"
                             >
                                 Detail

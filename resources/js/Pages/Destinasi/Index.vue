@@ -129,7 +129,7 @@ function formatPrice(price) {
                                 class="w-full px-3.5 py-2.5 bg-brand-bg border border-brand-dark/15 rounded-lg text-sm text-brand-dark focus:bg-white focus:border-brand-primary min-h-[44px]"
                             >
                                 <option value="">Semua kategori</option>
-                                <option v-for="cat in categories" :key="cat.id" :value="String(cat.id)">
+                                <option v-for="cat in categories" :key="cat.id_kategori" :value="String(cat.id_kategori)">
                                     {{ cat.nama_kategori }}
                                 </option>
                             </select>
@@ -174,7 +174,7 @@ function formatPrice(price) {
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                     <article
                         v-for="dest in destinations.data"
-                        :key="dest.id"
+                        :key="dest.id_destinasi"
                         class="bg-white rounded-xl border border-brand-dark/10 overflow-hidden hover:border-brand-primary/40 transition-colors flex flex-col justify-between"
                     >
                         <div>
@@ -201,7 +201,7 @@ function formatPrice(price) {
                                     <span class="truncate">{{ dest.kota }}</span>
                                 </div>
                                 <h2 class="font-heading font-semibold text-lg text-brand-dark leading-snug line-clamp-1">
-                                    <Link :href="`/destinasi/${dest.id}`" class="hover:text-brand-primary">
+                                    <Link :href="`/destinasi/${dest.id_destinasi}`" class="hover:text-brand-primary">
                                         {{ dest.nama }}
                                     </Link>
                                 </h2>
@@ -224,7 +224,7 @@ function formatPrice(price) {
                                 </span>
                             </div>
                             <Link
-                                :href="`/destinasi/${dest.id}`"
+                                :href="`/destinasi/${dest.id_destinasi}`"
                                 class="inline-flex items-center px-4 py-2 bg-brand-bg hover:bg-brand-input text-brand-dark text-xs font-semibold rounded-lg transition-colors min-h-[40px]"
                             >
                                 Lihat Detail

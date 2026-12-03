@@ -18,7 +18,7 @@ class PublicDestinationFilterTest extends TestCase
         $sejarah = Category::create(['nama_kategori' => 'Sejarah', 'deskripsi' => 'Wisata sejarah']);
 
         Destination::create([
-            'category_id' => $alam->id,
+            'id_kategori' => $alam->id_kategori,
             'nama' => 'Pantai Parangtritis',
             'deskripsi' => 'Pantai di Yogyakarta',
             'alamat' => 'Bantul, Yogyakarta',
@@ -29,7 +29,7 @@ class PublicDestinationFilterTest extends TestCase
         ]);
 
         Destination::create([
-            'category_id' => $sejarah->id,
+            'id_kategori' => $sejarah->id_kategori,
             'nama' => 'Candi Borobudur',
             'deskripsi' => 'Candi bersejarah',
             'alamat' => 'Magelang, Jawa Tengah',
@@ -40,7 +40,7 @@ class PublicDestinationFilterTest extends TestCase
         ]);
 
         Destination::create([
-            'category_id' => $alam->id,
+            'id_kategori' => $alam->id_kategori,
             'nama' => 'Destinasi Nonaktif',
             'deskripsi' => 'Tidak tayang',
             'alamat' => 'Yogyakarta',
@@ -50,8 +50,7 @@ class PublicDestinationFilterTest extends TestCase
             'status' => 'nonaktif',
         ]);
 
-        // Filter by kota + category
-        $this->get("/destinasi?kota=Yogyakarta&category_id={$alam->id}")
+        $this->get("/destinasi?kota=Yogyakarta&category_id={$alam->id_kategori}")
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->component('Destinasi/Index')
@@ -59,7 +58,6 @@ class PublicDestinationFilterTest extends TestCase
                 ->where('destinations.data.0.nama', 'Pantai Parangtritis')
             );
 
-        // Filter by search keyword
         $this->get('/destinasi?search=Borobudur')
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page

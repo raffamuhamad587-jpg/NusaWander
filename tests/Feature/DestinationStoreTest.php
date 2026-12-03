@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
-use App\Models\Destination;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -21,7 +20,7 @@ class DestinationStoreTest extends TestCase
         ]);
 
         $response = $this->actingAs($admin)->post('/admin/destinations', [
-            'category_id' => $category->id,
+            'id_kategori' => $category->id_kategori,
             'nama' => 'Candi Borobudur',
             'deskripsi' => 'Candi Buddha terbesar',
             'alamat' => 'Magelang',
@@ -43,7 +42,7 @@ class DestinationStoreTest extends TestCase
         $category = Category::create(['nama_kategori' => 'Budaya', 'deskripsi' => 'Budaya']);
 
         $response = $this->actingAs($admin)->post('/admin/destinations', [
-            'category_id' => $category->id,
+            'id_kategori' => $category->id_kategori,
             'nama' => 'Desa Adat Penglipuran',
             'deskripsi' => 'Desa adat tradisional',
             'alamat' => 'Bangli, Bali',
@@ -67,6 +66,6 @@ class DestinationStoreTest extends TestCase
 
         $response = $this->actingAs($admin)->post('/admin/destinations', []);
 
-        $response->assertSessionHasErrors(['category_id', 'nama', 'deskripsi', 'alamat', 'kota']);
+        $response->assertSessionHasErrors(['id_kategori', 'nama', 'deskripsi', 'alamat', 'kota']);
     }
 }

@@ -27,9 +27,9 @@ const form = useForm({
     durasi_hari: 2,
     jumlah_peserta: 2,
     anggaran: 1000000,
-    kategori_ids: props.selectedDestination?.category_id ? [props.selectedDestination.category_id] : [],
+    kategori_ids: props.selectedDestination?.id_kategori ? [props.selectedDestination.id_kategori] : [],
     prioritas_biaya: 'seimbang',
-    destination_id: props.selectedDestination?.id ?? null,
+    id_destinasi: props.selectedDestination?.id_destinasi ?? null,
 })
 
 function toggleCategory(catId) {
@@ -176,13 +176,13 @@ const priorityOptions = [
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             <button
                                 v-for="cat in categories"
-                                :key="cat.id"
+                                :key="cat.id_kategori"
                                 type="button"
-                                :aria-pressed="form.kategori_ids.includes(cat.id)"
-                                @click="toggleCategory(cat.id)"
+                                :aria-pressed="form.kategori_ids.includes(cat.id_kategori)"
+                                @click="toggleCategory(cat.id_kategori)"
                                 :class="[
                                     'px-3.5 py-2.5 rounded-lg border text-xs font-semibold flex items-center justify-between transition-colors min-h-[44px]',
-                                    form.kategori_ids.includes(cat.id)
+                                    form.kategori_ids.includes(cat.id_kategori)
                                         ? 'border-brand-primary bg-teal-light text-brand-dark'
                                         : 'border-brand-dark/15 bg-white text-brand-text hover:bg-brand-bg',
                                 ]"
@@ -191,11 +191,11 @@ const priorityOptions = [
                                 <span
                                     :class="[
                                         'w-5 h-5 rounded flex items-center justify-center shrink-0',
-                                        form.kategori_ids.includes(cat.id) ? 'bg-brand-primary text-white' : 'border border-brand-dark/25',
+                                        form.kategori_ids.includes(cat.id_kategori) ? 'bg-brand-primary text-white' : 'border border-brand-dark/25',
                                     ]"
                                     aria-hidden="true"
                                 >
-                                    <Check v-if="form.kategori_ids.includes(cat.id)" class="w-3.5 h-3.5" />
+                                    <Check v-if="form.kategori_ids.includes(cat.id_kategori)" class="w-3.5 h-3.5" />
                                 </span>
                             </button>
                         </div>

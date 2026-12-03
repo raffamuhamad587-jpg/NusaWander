@@ -143,9 +143,9 @@ watch(() => page.url, () => {
                             class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-brand-dark/10 bg-white hover:bg-brand-input/50 transition-colors min-h-[44px]"
                         >
                             <span class="w-7 h-7 rounded-md bg-brand-dark text-white flex items-center justify-center text-xs font-semibold" aria-hidden="true">
-                                {{ $page.props.auth.user.name?.charAt(0)?.toUpperCase() }}
+                                {{ $page.props.auth.user.nama?.charAt(0)?.toUpperCase() }}
                             </span>
-                            <span class="text-sm font-medium text-brand-dark max-w-[140px] truncate">{{ $page.props.auth.user.name }}</span>
+                            <span class="text-sm font-medium text-brand-dark max-w-[140px] truncate">{{ $page.props.auth.user.nama }}</span>
                             <ChevronDown class="w-4 h-4 text-brand-muted" aria-hidden="true" />
                         </button>
                         <div

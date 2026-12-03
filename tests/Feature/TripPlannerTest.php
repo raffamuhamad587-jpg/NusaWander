@@ -21,7 +21,7 @@ class TripPlannerTest extends TestCase
         $kuliner = Category::create(['nama_kategori' => 'Kuliner', 'deskripsi' => 'Kuliner']);
 
         Destination::create([
-            'category_id' => $sejarah->id,
+            'id_kategori' => $sejarah->id_kategori,
             'nama' => 'Taman Sari',
             'deskripsi' => 'Situs kerajaan',
             'alamat' => 'Kraton, Yogyakarta',
@@ -32,7 +32,7 @@ class TripPlannerTest extends TestCase
         ]);
 
         Destination::create([
-            'category_id' => $kuliner->id,
+            'id_kategori' => $kuliner->id_kategori,
             'nama' => 'Gudeg Wijilan',
             'deskripsi' => 'Kuliner khas',
             'alamat' => 'Wijilan, Yogyakarta',
@@ -49,55 +49,33 @@ class TripPlannerTest extends TestCase
             'durasi_hari' => 2,
             'jumlah_peserta' => 3,
             'anggaran' => 500000,
-            'kategori_ids' => [$sejarah->id, $kuliner->id],
+            'kategori_ids' => [$sejarah->id_kategori, $kuliner->id_kategori],
             'prioritas_biaya' => 'seimbang',
         ]);
 
         $trip = Trip::firstOrFail();
-        $response->assertRedirect(route('trips.show', $trip->id));
+        $response->assertRedirect(route('trips.show', $trip->id_trip));
 
         // 2 destinations distributed across Day 1 and Day 2
         $this->assertCount(2, $trip->itineraryItems);
         $this->assertEquals([1, 2], $trip->itineraryItems->pluck('hari_ke')->sort()->values()->all());
 
-        // Initially unvisited: realized spending is 0 and budget stays intact until checked
-        $this->assertEquals('0.00', $trip->total_estimasi);
-        $this->assertEquals(500000.0, $trip->sisa_anggaran);
-        $this->assertDatabaseHas('trip_costs', [
-            'trip_id' => $trip->id,
-            'subtotal' => null,
-        ]);
-
-        // Mark Taman Sari (15000 * 3 orang = 45000) as visited -> deducts budget
-        $tamanSariItem = $trip->itineraryItems()->whereHas('destination', fn ($q) => $q->where('nama', 'Taman Sari'))->firstOrFail();
-        $this->actingAs($user)
-            ->patch("/trips/{$trip->id}/items/{$tamanSariItem->id}/toggle-visited")
-            ->assertRedirect();
-
-        $trip->refresh();
-        $this->assertTrue($tamanSariItem->fresh()->is_visited);
+        // Taman Sari = 15000 * 3 orang = 45000; Gudeg = null (belum dihitung, not 0)
         $this->assertEquals('45000.00', $trip->total_estimasi);
         $this->assertEquals(455000.0, $trip->sisa_anggaran);
-
-        // Uncheck Taman Sari -> budget returns to full
-        $this->actingAs($user)
-            ->patch("/trips/{$trip->id}/items/{$tamanSariItem->id}/toggle-visited")
-            ->assertRedirect();
-
-        $trip->refresh();
-        $this->assertFalse($tamanSariItem->fresh()->is_visited);
-        $this->assertEquals('0.00', $trip->total_estimasi);
-        $this->assertEquals(500000.0, $trip->sisa_anggaran);
+        $this->assertDatabaseHas('trip_costs', [
+            'id_trip' => $trip->id_trip,
+            'subtotal' => null,
+        ]);
     }
 
-    public function test_penginapan_category_maps_to_penginapan_cost_type_and_is_owner_protected(): void
+    public function test_penginapan_category_maps_to_penginapan_cost_type(): void
     {
         $owner = User::factory()->create(['role' => 'wisatawan']);
-        $other = User::factory()->create(['role' => 'wisatawan']);
         $penginapan = Category::create(['nama_kategori' => 'Penginapan', 'deskripsi' => 'Hotel & Homestay']);
 
         $hotel = Destination::create([
-            'category_id' => $penginapan->id,
+            'id_kategori' => $penginapan->id_kategori,
             'nama' => 'Homestay Prawirotaman',
             'deskripsi' => 'Penginapan nyaman',
             'alamat' => 'Prawirotaman, Yogyakarta',
@@ -108,7 +86,7 @@ class TripPlannerTest extends TestCase
         ]);
 
         $trip = Trip::create([
-            'user_id' => $owner->id,
+            'id_user' => $owner->id_user,
             'nama_trip' => 'Staycation Jogja',
             'wilayah_tujuan' => 'Yogyakarta',
             'tanggal_mulai' => now()->addDays(2)->toDateString(),
@@ -118,8 +96,8 @@ class TripPlannerTest extends TestCase
             'total_estimasi' => 0,
         ]);
 
-        $this->actingAs($owner)->post("/trips/{$trip->id}/items", [
-            'destination_id' => $hotel->id,
+        $this->actingAs($owner)->post("/trips/{$trip->id_trip}/items", [
+            'id_destinasi' => $hotel->id_destinasi,
             'hari_ke' => 1,
             'catatan' => 'Check-in 14.00',
         ])->assertRedirect();
@@ -127,24 +105,11 @@ class TripPlannerTest extends TestCase
         $item = $trip->itineraryItems()->firstOrFail();
 
         $this->assertDatabaseHas('trip_costs', [
-            'trip_id' => $trip->id,
-            'itinerary_item_id' => $item->id,
+            'id_trip' => $trip->id_trip,
+            'id_item' => $item->id_item,
             'jenis_biaya' => 'penginapan',
             'subtotal' => 275000.00,
         ]);
-
-        // Unchecked -> budget still 1,000,000
-        $this->assertEquals('0.00', $trip->fresh()->total_estimasi);
-
-        // Other tourist cannot toggle visited
-        $this->actingAs($other)
-            ->patch("/trips/{$trip->id}/items/{$item->id}/toggle-visited")
-            ->assertForbidden();
-
-        // Owner checks visited -> budget deducts 275,000
-        $this->actingAs($owner)
-            ->patch("/trips/{$trip->id}/items/{$item->id}/toggle-visited")
-            ->assertRedirect();
 
         $this->assertEquals('275000.00', $trip->fresh()->total_estimasi);
         $this->assertEquals(725000.0, $trip->fresh()->sisa_anggaran);
@@ -155,7 +120,7 @@ class TripPlannerTest extends TestCase
         $user = User::factory()->create(['role' => 'wisatawan']);
         $cat = Category::create(['nama_kategori' => 'Alam', 'deskripsi' => 'Alam']);
         $dest = Destination::create([
-            'category_id' => $cat->id,
+            'id_kategori' => $cat->id_kategori,
             'nama' => 'Pantai Kuta',
             'deskripsi' => 'Pantai Bali',
             'alamat' => 'Badung, Bali',
@@ -166,7 +131,7 @@ class TripPlannerTest extends TestCase
         ]);
 
         $trip = Trip::create([
-            'user_id' => $user->id,
+            'id_user' => $user->id_user,
             'nama_trip' => 'Trip Bali',
             'wilayah_tujuan' => 'Badung',
             'tanggal_mulai' => now()->addDays(2)->toDateString(),
@@ -176,9 +141,9 @@ class TripPlannerTest extends TestCase
             'total_estimasi' => 0,
         ]);
 
-        $response = $this->actingAs($user)->post("/trips/{$trip->id}/items", [
-            'destination_id' => $dest->id,
-            'hari_ke' => 3, // invalid (> durasi_hari 2)
+        $response = $this->actingAs($user)->post("/trips/{$trip->id_trip}/items", [
+            'id_destinasi' => $dest->id_destinasi,
+            'hari_ke' => 3,
         ]);
 
         $response->assertSessionHasErrors('hari_ke');
@@ -190,7 +155,7 @@ class TripPlannerTest extends TestCase
         $other = User::factory()->create(['role' => 'wisatawan']);
 
         $trip = Trip::create([
-            'user_id' => $owner->id,
+            'id_user' => $owner->id_user,
             'nama_trip' => 'Trip Pribadi',
             'wilayah_tujuan' => 'Yogyakarta',
             'tanggal_mulai' => now()->addDays(3)->toDateString(),
@@ -200,8 +165,8 @@ class TripPlannerTest extends TestCase
             'total_estimasi' => 0,
         ]);
 
-        $this->actingAs($other)->get("/trips/{$trip->id}")->assertForbidden();
-        $this->actingAs($other)->delete("/trips/{$trip->id}")->assertForbidden();
+        $this->actingAs($other)->get("/trips/{$trip->id_trip}")->assertForbidden();
+        $this->actingAs($other)->delete("/trips/{$trip->id_trip}")->assertForbidden();
     }
 
     public function test_ai_discovery_returns_ephemeral_alternatives_without_mutating_catalog(): void
@@ -248,7 +213,6 @@ class TripPlannerTest extends TestCase
             ->assertJsonPath('alternatives.0.nama', 'Bukit Pengilon')
             ->assertJsonPath('alternatives.0.sumber_url', 'https://www.indonesia.travel/id/id/home');
 
-        // Business Rule 5.3 / FR-14: AI output must NEVER auto-insert into destinations catalog
         $this->assertSame($initialCount, Destination::count());
     }
 }

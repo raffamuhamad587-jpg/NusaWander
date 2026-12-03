@@ -27,7 +27,7 @@ watch(
         images.value = [...(newImages || [])]
         const map = {}
         images.value.forEach((img) => {
-            map[img.id] = img.keterangan || ''
+            map[img.id_gambar] = img.keterangan || ''
         })
         captionEdits.value = map
     },
@@ -35,7 +35,7 @@ watch(
 )
 
 const uploadForm = useForm({
-    destination_id: props.destination.id,
+    id_destinasi: props.destination.id_destinasi,
     photos: [],
     keterangan: '',
 })
@@ -66,7 +66,7 @@ function uploadImages() {
 
 function updateOrder(image, newOrder) {
     if (newOrder < 1) return
-    router.patch(`/admin/destination-images/${image.id}/order`, {
+    router.patch(`/admin/destination-images/${image.id_gambar}/order`, {
         urutan_tampil: newOrder,
     }, {
         preserveScroll: true,
@@ -74,8 +74,8 @@ function updateOrder(image, newOrder) {
 }
 
 function updateCaption(image) {
-    router.patch(`/admin/destination-images/${image.id}`, {
-        keterangan: captionEdits.value[image.id] ?? '',
+    router.patch(`/admin/destination-images/${image.id_gambar}`, {
+        keterangan: captionEdits.value[image.id_gambar] ?? '',
     }, {
         preserveScroll: true,
     })
@@ -83,7 +83,7 @@ function updateCaption(image) {
 
 function deleteImage(image) {
     if (!confirm(`Hapus foto "${image.keterangan || 'tanpa keterangan'}"?`)) return
-    router.delete(`/admin/destination-images/${image.id}`, {
+    router.delete(`/admin/destination-images/${image.id_gambar}`, {
         preserveScroll: true,
     })
 }
@@ -149,7 +149,7 @@ function deleteImage(image) {
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div
                     v-for="(img, index) in images"
-                    :key="img.id"
+                    :key="img.id_gambar"
                     class="bg-white rounded-xl border border-brand-dark/10 overflow-hidden"
                 >
                     <div class="aspect-video bg-brand-input relative overflow-hidden">
@@ -170,7 +170,7 @@ function deleteImage(image) {
                     <div class="p-3 space-y-2">
                         <div class="flex items-center gap-1.5">
                             <input
-                                v-model="captionEdits[img.id]"
+                                v-model="captionEdits[img.id_gambar]"
                                 :aria-label="`Keterangan foto ${index + 1}`"
                                 type="text"
                                 placeholder="Keterangan foto..."

@@ -18,7 +18,7 @@ const props = defineProps({
 const isEditing = computed(() => !!props.destination)
 
 const form = useForm({
-    category_id: props.destination?.category_id ?? '',
+    id_kategori: props.destination?.id_kategori ?? '',
     nama: props.destination?.nama ?? '',
     deskripsi: props.destination?.deskripsi ?? '',
     alamat: props.destination?.alamat ?? '',
@@ -58,7 +58,7 @@ function submit() {
         form.transform(({ photos, ...data }) => ({
             ...data,
             estimasi_harga: normalizePrice(data.estimasi_harga),
-        })).put(`/admin/destinations/${props.destination.id}`, {
+        })).put(`/admin/destinations/${props.destination.id_destinasi}`, {
             preserveScroll: true,
         })
     } else {
@@ -127,11 +127,11 @@ function fieldClassFor(key) {
                         <label for="dest-cat" class="block text-xs font-semibold text-brand-dark mb-1.5">
                             Kategori <span class="text-coral-text">*</span>
                         </label>
-                        <select id="dest-cat" v-model="form.category_id" :class="fieldClassFor('category_id')">
+                        <select id="dest-cat" v-model="form.id_kategori" :class="fieldClassFor('id_kategori')">
                             <option value="" disabled>Pilih kategori</option>
-                            <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.nama_kategori }}</option>
+                            <option v-for="cat in categories" :key="cat.id_kategori" :value="cat.id_kategori">{{ cat.nama_kategori }}</option>
                         </select>
-                        <p v-if="form.errors.category_id" class="text-xs text-coral-text mt-1">{{ form.errors.category_id }}</p>
+                        <p v-if="form.errors.id_kategori" class="text-xs text-coral-text mt-1">{{ form.errors.id_kategori }}</p>
                     </div>
 
                     <div>

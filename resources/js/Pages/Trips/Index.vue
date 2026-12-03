@@ -21,7 +21,7 @@ function formatDate(dateStr) {
 
 function deleteTrip(trip) {
     if (confirm(`Yakin ingin menghapus rencana perjalanan "${trip.nama_trip}"?`)) {
-        router.delete(`/trips/${trip.id}`, {
+        router.delete(`/trips/${trip.id_trip}`, {
             preserveScroll: true,
         })
     }
@@ -56,7 +56,7 @@ function deleteTrip(trip) {
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <article
                     v-for="trip in trips.data"
-                    :key="trip.id"
+                    :key="trip.id_trip"
                     class="bg-white rounded-xl border border-brand-dark/10 p-5 hover:border-brand-primary/40 transition-colors flex flex-col justify-between"
                 >
                     <div class="space-y-4">
@@ -85,7 +85,7 @@ function deleteTrip(trip) {
 
                         <div>
                             <h2 class="font-heading font-bold text-lg text-brand-dark line-clamp-1">
-                                <Link :href="`/trips/${trip.id}`" class="hover:text-brand-primary">
+                                <Link :href="`/trips/${trip.id_trip}`" class="hover:text-brand-primary">
                                     {{ trip.nama_trip }}
                                 </Link>
                             </h2>
@@ -122,7 +122,7 @@ function deleteTrip(trip) {
 
                     <div class="pt-4 mt-4 border-t border-brand-dark/10 flex justify-end">
                         <Link
-                            :href="`/trips/${trip.id}`"
+                            :href="`/trips/${trip.id_trip}`"
                             class="inline-flex items-center px-4 py-2 bg-brand-input hover:bg-brand-dark hover:text-white text-brand-dark text-xs font-semibold rounded-lg transition-colors min-h-[40px]"
                         >
                             Buka Itinerary

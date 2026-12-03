@@ -5,9 +5,8 @@ import GuestLayout from '@/Layouts/GuestLayout.vue'
 import { Head, Link, useForm } from '@inertiajs/vue3'
 
 const form = useForm({
-    name: '',
+    nama: '',
     email: '',
-    phone: '',
     password: '',
     password_confirmation: '',
 })
@@ -38,7 +37,7 @@ const submit = () => {
                 <ul class="space-y-2.5 text-xs text-white/85 border-t border-white/15 pt-5">
                     <li>Susunan kunjungan per hari otomatis dari katalog</li>
                     <li>Rincian biaya tiket, transport, penginapan, dan kuliner</li>
-                    <li>Simpan banyak rencana perjalanan dan ekspor ke PDF</li>
+                    <li>Simpan banyak rencana perjalanan di Itinerary Saya</li>
                 </ul>
             </div>
 
@@ -51,18 +50,18 @@ const submit = () => {
 
                 <form @submit.prevent="submit" class="space-y-4">
                     <div>
-                        <InputLabel for="name" value="Nama lengkap" class="text-xs font-semibold text-brand-dark mb-1.5" />
+                        <InputLabel for="nama" value="Nama lengkap" class="text-xs font-semibold text-brand-dark mb-1.5" />
                         <input
-                            id="name"
+                            id="nama"
                             type="text"
-                            v-model="form.name"
+                            v-model="form.nama"
                             required
                             autofocus
                             autocomplete="name"
                             placeholder="Nama lengkap Anda"
                             class="w-full px-3.5 py-2.5 bg-brand-bg border border-brand-dark/15 rounded-lg text-sm text-brand-dark placeholder-brand-muted/60 focus:bg-white focus:border-brand-primary min-h-[44px]"
                         />
-                        <InputError class="mt-1.5 text-xs" :message="form.errors.name" />
+                        <InputError class="mt-1.5 text-xs" :message="form.errors.nama" />
                     </div>
 
                     <div>
@@ -77,18 +76,6 @@ const submit = () => {
                             class="w-full px-3.5 py-2.5 bg-brand-bg border border-brand-dark/15 rounded-lg text-sm text-brand-dark placeholder-brand-muted/60 focus:bg-white focus:border-brand-primary min-h-[44px]"
                         />
                         <InputError class="mt-1.5 text-xs" :message="form.errors.email" />
-                    </div>
-
-                    <div>
-                        <InputLabel for="phone" value="Nomor telepon (opsional)" class="text-xs font-semibold text-brand-dark mb-1.5" />
-                        <input
-                            id="phone"
-                            type="tel"
-                            v-model="form.phone"
-                            placeholder="08xxxxxxxxxx"
-                            class="w-full px-3.5 py-2.5 bg-brand-bg border border-brand-dark/15 rounded-lg text-sm text-brand-dark placeholder-brand-muted/60 focus:bg-white focus:border-brand-primary min-h-[44px]"
-                        />
-                        <InputError class="mt-1.5 text-xs" :message="form.errors.phone" />
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

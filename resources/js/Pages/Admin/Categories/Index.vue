@@ -47,7 +47,7 @@ function closeModal() {
 
 function submitForm() {
     if (isEditing.value && selectedCategory.value) {
-        form.put(`/admin/categories/${selectedCategory.value.id}`, {
+        form.put(`/admin/categories/${selectedCategory.value.id_kategori}`, {
             onSuccess: () => closeModal(),
         })
     } else {
@@ -64,7 +64,7 @@ function confirmDelete(category) {
 
 function deleteCategory() {
     if (categoryToDelete.value) {
-        router.delete(`/admin/categories/${categoryToDelete.value.id}`, {
+        router.delete(`/admin/categories/${categoryToDelete.value.id_kategori}`, {
             onSuccess: () => {
                 isDeleteModalOpen.value = false
                 categoryToDelete.value = null
@@ -105,7 +105,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeydown))
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <article
                     v-for="cat in categories"
-                    :key="cat.id"
+                    :key="cat.id_kategori"
                     class="bg-white rounded-xl p-5 border border-brand-dark/10 flex flex-col justify-between gap-4"
                 >
                     <div class="flex items-start justify-between gap-3">

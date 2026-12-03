@@ -60,7 +60,7 @@ function formatPrice(price) {
                 </div>
 
                 <Link
-                    :href="$page.props.auth?.user ? `/trips/create?destination_id=${destination.id}` : '/login'"
+                    :href="$page.props.auth?.user ? `/trips/create?id_destinasi=${destination.id_destinasi}` : '/login'"
                     class="inline-flex items-center justify-center px-6 py-3 bg-brand-primary hover:bg-brand-primaryHover text-white font-semibold text-sm rounded-lg transition-colors shrink-0 min-h-[44px]"
                 >
                     {{ $page.props.auth?.user ? 'Masukkan ke Rencana Perjalanan' : 'Masuk untuk Merencanakan' }}
@@ -95,7 +95,7 @@ function formatPrice(price) {
                     <div v-if="images.length > 0" class="grid grid-cols-2 lg:grid-cols-1 gap-2.5 max-h-[420px] overflow-y-auto pr-1">
                         <button
                             v-for="(img, idx) in images"
-                            :key="img.id"
+                            :key="img.id_gambar"
                             type="button"
                             @click="activeImageIndex = idx"
                             :aria-label="`Tampilkan foto ${idx + 1}: ${img.keterangan || destination.nama}`"
@@ -199,7 +199,7 @@ function formatPrice(price) {
                         </dl>
 
                         <Link
-                            :href="$page.props.auth?.user ? `/trips/create?destination_id=${destination.id}` : '/register'"
+                            :href="$page.props.auth?.user ? `/trips/create?id_destinasi=${destination.id_destinasi}` : '/register'"
                             class="flex items-center justify-center w-full py-3 px-4 font-semibold text-sm text-white bg-brand-primary hover:bg-brand-primaryHover rounded-lg transition-colors min-h-[44px]"
                         >
                             {{ $page.props.auth?.user ? 'Buat Rencana Perjalanan' : 'Daftar untuk Menyusun Rencana' }}
@@ -216,8 +216,8 @@ function formatPrice(price) {
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     <Link
                         v-for="rel in relatedDestinations"
-                        :key="rel.id"
-                        :href="`/destinasi/${rel.id}`"
+                        :key="rel.id_destinasi"
+                        :href="`/destinasi/${rel.id_destinasi}`"
                         class="bg-white rounded-xl border border-brand-dark/10 overflow-hidden hover:border-brand-primary/40 transition-colors"
                     >
                         <div class="aspect-video bg-brand-input/70 overflow-hidden">
